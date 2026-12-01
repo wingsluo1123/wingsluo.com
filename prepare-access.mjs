@@ -1,4 +1,11 @@
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
+import {
+  readFileSync,
+  writeFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+} from "node:fs";
+import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 
 const root = resolve("dist");
@@ -30,4 +37,30 @@ mkdirSync(resolve(root, "_access"), { recursive: true });
 writeFileSync(
   resolve(root, "_access/assets.json"),
   JSON.stringify([...assets].sort()) + "\n"
+);
+
+const scripts = new Set();
+const directories = [root];
+while (directories.length) {
+  const directory = directories.pop();
+  for (const entry of readdirSync(directory, { withFileTypes: true })) {
+    const path = resolve(directory, entry.name);
+    if (entry.isDirectory()) directories.push(path);
+    else if (entry.name.endsWith(".html")) {
+      for (const match of readFileSync(path, "utf8").matchAll(
+        /<script\b[^>]*>([\s\S]*?)<\/script>/g
+      )) {
+        if (match[1])
+          scripts.add(
+            "'sha256-" +
+              createHash("sha256").update(match[1]).digest("base64") +
+              "'"
+          );
+      }
+    }
+  }
+}
+writeFileSync(
+  resolve(root, "_access/script-hashes.json"),
+  JSON.stringify([...scripts].sort()) + "\n"
 );

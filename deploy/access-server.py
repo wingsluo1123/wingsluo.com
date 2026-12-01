@@ -96,7 +96,10 @@ class AccessHandler(BaseHTTPRequestHandler):
         from html import escape
         template = (SITE / 'access-login/index.html').read_text(encoding='utf8')
         script_hashes = ["'sha256-" + base64.b64encode(hashlib.sha256(script.encode()).digest()).decode() + "'"
-                         for script in re.findall(r'<script\b[^>]*>(.*?)</script>', template, re.S)]
+                         for script in re.findall(r'<script\b[^>]*>(.*?)</script>', template, re.S) if script]
+        hashes_file = SITE / '_access/script-hashes.json'
+        if hashes_file.exists():
+            script_hashes = sorted(set(script_hashes + json.loads(hashes_file.read_text())))
         body = template.replace('{{NEXT}}', escape(safe_next(next_path), quote=True))
         body = body.replace('{{ERROR}}', escape(error))
         self.respond(status, body.encode('utf8'), {'Content-Type': 'text/html; charset=utf-8'}, script_hashes)
