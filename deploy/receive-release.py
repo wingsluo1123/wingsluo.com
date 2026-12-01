@@ -81,8 +81,8 @@ with (BASE / '.deploy.lock').open('w') as lock:
         switched = True
         result = subprocess.run([
             'curl', '--fail', '--silent', '--show-error', '--max-time', '20',
-            '--noproxy', '*', '--resolve', 'wingsluo.com:443:127.0.0.1',
-            'https://wingsluo.com/deployment.json',
+            '--noproxy', '*',
+            'http://127.0.0.1:4322/deployment.json',
         ], check=True, capture_output=True, text=True)
         if json.loads(result.stdout).get('commit') != sha:
             raise ValueError('Origin health check returned a different release.')

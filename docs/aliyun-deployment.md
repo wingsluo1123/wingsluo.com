@@ -27,7 +27,7 @@ git push origin feat/astropaper-blog
 ```
 
 Actions 页面可以查看构建及部署结果，也可以通过 **Run workflow** 手动重新部署博客分支。
-`https://wingsluo.com/deployment.json` 显示当前部署的提交编号。
+登录后访问 `https://wingsluo.com/deployment.json` 可查看当前部署的提交编号。
 Cloudflare 原有构建可保留作为备用；域名通过灰云 A 记录直连阿里云。
 
 ## 服务器目录
@@ -62,10 +62,11 @@ flock /var/www/wingsluo-live/.deploy.lock bash -c '
 ```bash
 systemctl status caddy
 journalctl -u caddy -n 80 --no-pager
-curl --resolve wingsluo.com:443:127.0.0.1 https://wingsluo.com/deployment.json
+curl http://127.0.0.1:4322/deployment.json
 ```
 
 服务器重启后 Caddy 自动启动。已有私人预览端口 4321 仍可使用原来的 SSH 转发方式。
+生产站点使用服务器端访问密码；修改密码和排查登录问题见 [密码访问说明](password-access.md)。
 
 ## 域名与备案
 

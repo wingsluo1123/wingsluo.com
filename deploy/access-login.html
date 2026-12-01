@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <meta name="color-scheme" content="light dark" />
+    <title>访问密码 | WingsLuo</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --background: #fdfdfd;
+        --foreground: #282728;
+        --muted: #656565;
+        --accent: #006cac;
+        --border: #d7d7d7;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --background: #212737;
+          --foreground: #eaedf3;
+          --muted: #b6bed0;
+          --accent: #ff6b01;
+          --border: #4b5263;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--background);
+        color: var(--foreground);
+        font-family:
+          ui-monospace, "Cascadia Code", "Microsoft YaHei", monospace;
+        line-height: 1.7;
+      }
+      main {
+        width: min(100% - 48px, 640px);
+        margin: 0 auto;
+        min-height: 100svh;
+        display: flex;
+        flex-direction: column;
+      }
+      header {
+        padding: 28px 0;
+        border-bottom: 1px solid var(--border);
+        font-size: 24px;
+        font-weight: 600;
+      }
+      section {
+        margin: auto 0;
+        padding: 64px 0;
+        max-width: 420px;
+      }
+      .eyebrow {
+        color: var(--accent);
+        font-size: 14px;
+      }
+      h1 {
+        margin: 12px 0;
+        font-size: clamp(28px, 6vw, 36px);
+        line-height: 1.4;
+        letter-spacing: -1px;
+      }
+      p {
+        color: var(--muted);
+        margin: 0 0 28px;
+      }
+      label {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 14px;
+      }
+      input {
+        width: 100%;
+        padding: 13px 14px;
+        background: transparent;
+        color: var(--foreground);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        font: inherit;
+        font-size: 18px;
+      }
+      input:focus-visible,
+      button:focus-visible {
+        outline: 2px dashed var(--accent);
+        outline-offset: 4px;
+      }
+      button {
+        width: 100%;
+        margin-top: 8px;
+        padding: 13px 16px;
+        border: 1px solid var(--accent);
+        border-radius: 4px;
+        background: var(--accent);
+        color: #fff;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:hover {
+        filter: brightness(1.1);
+      }
+      .error {
+        min-height: 24px;
+        margin: 8px 0;
+        color: #c43d30;
+        font-size: 14px;
+      }
+      .hint {
+        font-size: 13px;
+        margin: 20px 0 0;
+      }
+      footer {
+        padding: 20px 0;
+        border-top: 1px solid var(--border);
+        font-size: 12px;
+        color: var(--muted);
+      }
+      footer a {
+        color: inherit;
+        text-underline-offset: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>WingsLuo</header>
+      <section aria-labelledby="login-title">
+        <div class="eyebrow">个人博客</div>
+        <h1 id="login-title">欢迎回来，<br />请输入访问密码。</h1>
+        <p>验证后即可阅读博客中的文章与资料。</p>
+        <form method="post" action="/_access/login">
+          <input type="hidden" name="next" value="{{NEXT}}" />
+          <label for="password">访问密码</label>
+          <input
+            id="password"
+            type="password"
+            name="password"
+            autocomplete="current-password"
+            required
+            autofocus
+            aria-describedby="login-error"
+          />
+          <p id="login-error" class="error" role="alert">{{ERROR}}</p>
+          <button type="submit">进入博客 →</button>
+        </form>
+        <p class="hint">登录状态保留 7 天，可在博客页脚退出。</p>
+      </section>
+      <footer>
+        WingsLuo ·
+        <a
+          href="https://beian.miit.gov.cn/"
+          target="_blank"
+          rel="noopener noreferrer"
+          >粤ICP备2026182938号-1</a
+        >
+      </footer>
+    </main>
+  </body>
+</html>

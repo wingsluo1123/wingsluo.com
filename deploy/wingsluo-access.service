@@ -1,0 +1,21 @@
+[Unit]
+Description=WingsLuo blog password gate
+After=network.target
+
+[Service]
+Type=simple
+User=blogaccess
+Group=blogaccess
+ExecStart=/usr/bin/python3 /opt/wingsluo-access/access-server.py
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+MemoryMax=128M
+TasksMax=48
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
