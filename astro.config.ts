@@ -28,7 +28,9 @@ export default defineConfig({
     mdx(),
     sitemap({
       filter: page =>
-        config.features?.showArchives !== false || !/\/archives\/?$/.test(page),
+        !/\/access-login\/?$/.test(page) &&
+        (config.features?.showArchives !== false ||
+          !/\/archives\/?$/.test(page)),
     }),
     inlineTocDeprecation(),
   ],
@@ -65,6 +67,10 @@ export default defineConfig({
   },
   vite: {
     plugins: [tailwindcss()],
+    build: {
+      assetsInlineLimit: assetPath =>
+        assetPath.endsWith(".js") ? false : undefined,
+    },
   },
   fonts: [
     {

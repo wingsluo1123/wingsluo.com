@@ -1,0 +1,71 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+---
+
+<Layout title="访问密码 | WingsLuo" description="输入访问密码以阅读博客。">
+  <meta slot="head" name="robots" content="noindex, nofollow, noarchive" />
+  <Header accessOnly />
+  <main
+    id="main-content"
+    data-pagefind-ignore
+    class="app-layout flex flex-1 items-center py-12 sm:py-20"
+  >
+    <section class="w-full max-w-md" aria-labelledby="login-title">
+      <h1 id="login-title" class="text-2xl font-semibold sm:text-3xl">
+        请输入访问密码
+      </h1>
+      <p class="mt-2 mb-8">验证后即可阅读博客中的文章与资料。</p>
+      <form
+        method="post"
+        action="/_access/login"
+        enctype="application/x-www-form-urlencoded"
+      >
+        <input type="hidden" name="next" value={"{{NEXT}}"} />
+        <label for="password" class="mb-2 block font-medium">访问密码</label>
+        <input
+          id="password"
+          type="password"
+          name="password"
+          autocomplete="current-password"
+          required
+          autofocus
+          aria-describedby="login-error"
+          class="border-border focus:border-accent outline-accent w-full rounded border bg-transparent px-4 py-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dashed"
+        />
+        <p
+          id="login-error"
+          class="text-accent my-2 min-h-6 text-sm"
+          role="alert"
+        >
+          {"{{ERROR}}"}
+        </p>
+        <button
+          type="submit"
+          class="bg-accent text-accent-foreground w-full rounded px-4 py-3 font-semibold hover:opacity-90"
+          >进入博客 →</button
+        >
+      </form>
+      <p class="text-muted-foreground mt-5 text-sm">
+        登录状态保留 7 天，可在博客页脚退出。
+      </p>
+    </section>
+  </main>
+  <Footer accessOnly />
+</Layout>
+
+<script>
+  function setupAccessForm() {
+    const form = document.querySelector<HTMLFormElement>(
+      'form[action="/_access/login"]'
+    );
+    const target =
+      form?.querySelector<HTMLInputElement>('input[name="next"]')?.value;
+    if (form && target && /\.[a-z0-9]+(?:[?#]|$)/i.test(target)) {
+      form.setAttribute("data-astro-reload", "");
+    }
+  }
+  setupAccessForm();
+  document.addEventListener("astro:page-load", setupAccessForm);
+</script>

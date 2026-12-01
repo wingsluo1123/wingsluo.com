@@ -2,12 +2,14 @@
 """Password gate used by Caddy's forward_auth before serving static content."""
 
 from collections import OrderedDict
+import base64
 import hashlib
 import hmac
 from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
+import re
 from pathlib import Path
 import secrets
 import threading
@@ -24,7 +26,7 @@ CONFIG = json.loads(Path(os.environ.get(
 SECRET = bytes.fromhex(CONFIG['session_secret'])
 PASSWORD_HASH = bytes.fromhex(CONFIG['password_hash'])
 SALT = bytes.fromhex(CONFIG['salt'])
-TEMPLATE = Path(__file__).with_name('access-login.html').read_text(encoding='utf8')
+SITE = Path(os.environ.get('BLOG_SITE_ROOT', '/var/www/wingsluo-live/current'))
 ATTEMPTS = OrderedDict()
 LOCK = threading.Lock()
 
@@ -72,14 +74,16 @@ class AccessHandler(BaseHTTPRequestHandler):
     def log_message(self, format_string, *args):
         pass
 
-    def respond(self, status, body=b'', headers=None):
+    def respond(self, status, body=b'', headers=None, script_hashes=()):
         self.send_response(status)
         self.send_header('Cache-Control', 'private, no-store, max-age=0')
         self.send_header('X-Robots-Tag', 'noindex, nofollow, noarchive')
         self.send_header('X-Content-Type-Options', 'nosniff')
         self.send_header('Referrer-Policy', 'same-origin')
         self.send_header('Content-Security-Policy',
-                         "default-src 'none'; style-src 'unsafe-inline'; "
+                         "default-src 'none'; style-src 'self' 'unsafe-inline'; "
+                         "script-src 'self' 'wasm-unsafe-eval' " + ' '.join(script_hashes) + "; "
+                         "font-src 'self'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; "
                          "form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
         for key, value in (headers or {}).items():
             self.send_header(key, value)
@@ -90,14 +94,19 @@ class AccessHandler(BaseHTTPRequestHandler):
 
     def login_page(self, next_path, error='', status=200):
         from html import escape
-        body = TEMPLATE.replace('{{NEXT}}', escape(safe_next(next_path), quote=True))
+        template = (SITE / 'access-login/index.html').read_text(encoding='utf8')
+        script_hashes = ["'sha256-" + base64.b64encode(hashlib.sha256(script.encode()).digest()).decode() + "'"
+                         for script in re.findall(r'<script\b[^>]*>(.*?)</script>', template, re.S)]
+        body = template.replace('{{NEXT}}', escape(safe_next(next_path), quote=True))
         body = body.replace('{{ERROR}}', escape(error))
-        self.respond(status, body.encode('utf8'), {'Content-Type': 'text/html; charset=utf-8'})
+        self.respond(status, body.encode('utf8'), {'Content-Type': 'text/html; charset=utf-8'}, script_hashes)
 
     def do_GET(self):
         url = urlsplit(self.path)
         if url.path == '/check':
-            if valid_cookie(self.headers.get('Cookie')):
+            requested_path = urlsplit(self.headers.get('X-Forwarded-Uri', '/')).path
+            public_assets = json.loads((SITE / '_access/assets.json').read_text())
+            if requested_path in public_assets or valid_cookie(self.headers.get('Cookie')):
                 self.respond(204)
             else:
                 next_path = safe_next(self.headers.get('X-Forwarded-Uri', '/'))

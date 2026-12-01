@@ -5,9 +5,15 @@ import { useTranslations } from "@/i18n";
 
 type Props = {
   noMarginTop?: boolean;
+  accessOnly?: boolean;
 } & HTMLAttributes<"footer">;
 
-const { noMarginTop = false, class: className, ...attrs } = Astro.props;
+const {
+  noMarginTop = false,
+  accessOnly = false,
+  class: className,
+  ...attrs
+} = Astro.props;
 
 const t = useTranslations(Astro.currentLocale);
 const currentYear = new Date().getFullYear();
@@ -22,25 +28,30 @@ const icpNumber =
   <div
     class="border-border flex flex-col items-center justify-between border-t py-6 sm:flex-row-reverse sm:py-4"
   >
-    <Socials />
+    {!accessOnly && <Socials />}
     <div class="my-2 flex flex-col items-center whitespace-nowrap sm:flex-row">
       <span>{t.footer.copyright} &#169; {currentYear}</span>
       <span class="hidden sm:inline">&nbsp;|&nbsp;</span>
       <span>{t.footer.allRightsReserved}</span>
     </div>
   </div>
-  <form
-    action="/_access/logout"
-    method="post"
-    data-astro-reload
-    class="pb-3 text-center"
-  >
-    <button
-      type="submit"
-      class="hover:text-accent cursor-pointer text-sm underline underline-offset-4"
-      >退出登录</button
-    >
-  </form>
+  {
+    !accessOnly && (
+      <form
+        action="/_access/logout"
+        method="post"
+        data-astro-reload
+        class="pb-3 text-center"
+      >
+        <button
+          type="submit"
+          class="hover:text-accent cursor-pointer text-sm underline underline-offset-4"
+        >
+          退出登录
+        </button>
+      </form>
+    )
+  }
   {
     icpNumber && (
       <div class="pb-4 text-center text-sm">

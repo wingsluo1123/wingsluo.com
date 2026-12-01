@@ -32,10 +32,15 @@ curl http://127.0.0.1:4322/deployment.json
 不能从公网访问，保持原来的推送自动部署流程。
 如果密码服务停止，Caddy 拒绝访问正文，不会绕过验证。
 
-初始化安装时，先安装 `access-server.py`、`access-login.html`、`set-access-password.py`
+初始化安装时，先安装 `access-server.py`、`set-access-password.py`
 到 `/opt/wingsluo-access/`，创建系统用户 `blogaccess`，安装 `wingsluo-access.service`，
 设置密码并启动服务，再验证和加载 `deploy/Caddyfile`。
 同时把新版 `deploy/receive-release.py` 安装到 `/usr/local/bin/wingsluo-deploy`。
 日常文章更新只替换静态文件，不覆盖验证服务与密码配置。
+
+登录页源文件为 `src/pages/access-login.astro`，直接复用博客的布局、页头、页脚、字体和主题脚本。
+验证服务读取当前发布版本中构建出的登录页，之后修改博客主题会同步更新登录页。
+`prepare-access.mjs` 在构建时生成登录页的静态资源白名单，未登录时仅放行此页面需要的样式、字体、脚本和图标，文章及附件仍需验证。
+登录表单使用 Astro ClientRouter，与文章跳转共用页面过渡效果；关闭 JavaScript 时仍可正常提交密码，减少动态效果偏好由 Astro 自动处理。
 
 `public/_redirects` 让 Cloudflare 的备用部署跳转到带密码验证的主站，避免备用站直接展示正文。
