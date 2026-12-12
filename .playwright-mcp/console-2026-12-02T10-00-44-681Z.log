@@ -1,0 +1,6 @@
+[    2963ms] [LOG] props.bgConfig {index_head: , detail_top: , detail_top_black: , detail_toolbar: , detail_toolbar_black: } @ https://cdn-static.gitcode.com/_nuxt-gitcode-ssr/DsvI2TJV.js:177
+[    2967ms] [LOG] breadcrumb ese @ https://cdn-static.gitcode.com/_nuxt-gitcode-ssr/DsvI2TJV.js:177
+[    2967ms] [LOG] repoInfo ese @ https://cdn-static.gitcode.com/_nuxt-gitcode-ssr/DsvI2TJV.js:177
+[    2988ms] [LOG] indexasideSetShow false @ https://cdn-static.gitcode.com/_nuxt-gitcode-ssr/DsvI2TJV.js:177
+[    3282ms] [ERROR] Failed to load resource: the server responded with a status of 429 (Too Many Requests) @ https://web-api.atomgit.com/api/v2/projects/caesar-wang%2Fthird_party_toybox/repository/logs_tree?repoId=caesar-wang%252Fthird_party_toybox&ref=OpenHarmony-6.1-RK-LTS&path&page=1&per_page=100&ref_replace_web=OpenHarmony-6.1-RK-LTS:1
+[    3283ms] [ERROR] [API CLI] get /api/v2/projects/caesar-wang%2Fthird_party_toybox/repository/logs_tree → FAIL 429 Too Many Requests (397ms) @ https://cdn-static.gitcode.com/_nuxt-gitcode-ssr/DsvI2TJV.js:6

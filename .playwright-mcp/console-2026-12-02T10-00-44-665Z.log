@@ -1,0 +1,10 @@
+[    1848ms] [LOG] props.bgConfig {index_head: , detail_top: , detail_top_black: , detail_toolbar: , detail_toolbar_black: } @ https://cdn-static.gitcode.com/_nuxt-gitcode-ssr/DsvI2TJV.js:177
+[    1853ms] [LOG] breadcrumb ese @ https://cdn-static.gitcode.com/_nuxt-gitcode-ssr/DsvI2TJV.js:177
+[    1853ms] [LOG] repoInfo ese @ https://cdn-static.gitcode.com/_nuxt-gitcode-ssr/DsvI2TJV.js:177
+[    1871ms] [LOG] indexasideSetShow false @ https://cdn-static.gitcode.com/_nuxt-gitcode-ssr/DsvI2TJV.js:177
+[    2332ms] [ERROR] Failed to load resource: the server responded with a status of 429 (Too Many Requests) @ https://web-api.atomgit.com/api/v2/projects/caesar-wang%2Fdeveloptools_hdc/repository/logs_tree?repoId=caesar-wang%252Fdeveloptools_hdc&ref=OpenHarmony-6.1-RK-LTS&path&page=1&per_page=100&ref_replace_web=OpenHarmony-6.1-RK-LTS:1
+[    2333ms] [ERROR] [API CLI] get /api/v2/projects/caesar-wang%2Fdeveloptools_hdc/repository/logs_tree → FAIL 429 Too Many Requests (573ms) @ https://cdn-static.gitcode.com/_nuxt-gitcode-ssr/DsvI2TJV.js:6
+[    2606ms] [ERROR] Failed to load resource: the server responded with a status of 401 (Unauthorized) @ https://web-api.atomgit.com/uc/api/v1/user/account-sessions?_t=1796205646625:1
+[    2606ms] [ERROR] [API CLI] get /uc/api/v1/user/account-sessions → FAIL 401 Unauthorized (646ms) @ https://cdn-static.gitcode.com/_nuxt-gitcode-ssr/DsvI2TJV.js:6
+[    2652ms] [ERROR] Failed to load resource: the server responded with a status of 401 (Unauthorized) @ https://web-api.atomgit.com/uc/api/v1/dicts/by-keys?keys=role,interest_field,programming_language,improvement_direction,community_purpose,development_experience:1
+[    2653ms] [ERROR] [API CLI] get /uc/api/v1/dicts/by-keys → FAIL 401 Unauthorized (744ms) @ https://cdn-static.gitcode.com/_nuxt-gitcode-ssr/DsvI2TJV.js:6

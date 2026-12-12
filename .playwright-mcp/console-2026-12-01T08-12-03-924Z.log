@@ -1,0 +1,7 @@
+[     591ms] [ERROR] Failed to load resource: the server responded with a status of 403 (Upstream 403) @ https://atomgit.com/sztu/robot:1
+[    2556ms] [LOG] props.bgConfig {index_head: , detail_top: , detail_top_black: , detail_toolbar: , detail_toolbar_black: } @ https://cdn-static.gitcode.com/_nuxt-gitcode-ssr/RAP5M2yk.js:177
+[    2604ms] [LOG] indexasideSetShow false @ https://cdn-static.gitcode.com/_nuxt-gitcode-ssr/RAP5M2yk.js:177
+[    2928ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ https://web-api.atomgit.com/api/v2/projects/sztu%2Frobot/simple:1
+[    2929ms] [ERROR] [API CLI] GET /api/v2/projects/sztu%2Frobot/simple → FAIL 404 Not Found (173ms) @ https://cdn-static.gitcode.com/_nuxt-gitcode-ssr/RAP5M2yk.js:6
+[    2950ms] [ERROR] Failed to load resource: the server responded with a status of 401 (Unauthorized) @ https://web-api.atomgit.com/uc/api/v1/user/account-sessions?_t=1796112726716:1
+[    2951ms] [ERROR] [API CLI] get /uc/api/v1/user/account-sessions → FAIL 401 Unauthorized (158ms) @ https://cdn-static.gitcode.com/_nuxt-gitcode-ssr/RAP5M2yk.js:6

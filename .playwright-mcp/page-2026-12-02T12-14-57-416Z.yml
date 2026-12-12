@@ -1,0 +1,89 @@
+- generic [ref=f4e3]:
+  - banner [ref=f4e4]:
+    - generic [ref=f4e5]:
+      - link "华为云开发者社区首页" [ref=f4e6] [cursor=pointer]:
+        - /url: /
+        - img "华为云" [ref=f4e7]
+        - generic [ref=f4e8]: 开发者社区
+      - navigation [ref=f4e9]:
+        - link "首页" [ref=f4e10] [cursor=pointer]:
+          - /url: /
+        - link "活动" [ref=f4e11] [cursor=pointer]:
+          - /url: /activities
+        - link "问卷" [ref=f4e12] [cursor=pointer]:
+          - /url: /surveys
+      - generic [ref=f4e13]:
+        - searchbox "搜索社区内容" [ref=f4e14]
+        - generic [aria-hidden]: /
+      - generic [ref=f4e15]:
+        - link "创作" [ref=f4e16] [cursor=pointer]:
+          - /url: /creator
+        - button "登录" [ref=f4e19] [cursor=pointer]
+  - main [ref=f4e20]:
+    - generic [ref=f4e21]:
+      - generic [ref=f4e24]:
+        - generic [ref=f4e25]: HUAWEI CLOUD · DEVELOPER COMMUNITY
+        - heading "汇聚开发者， 共建云上技术社区" [level=1] [ref=f4e26]: 汇聚开发者，共建云上技术社区
+        - paragraph [ref=f4e27]: 分享云原生、数据库与 AI 实践，提问、回答、参与活动—— 让每一次技术探索都有回应。
+        - search [ref=f4e28]:
+          - searchbox "搜索社区内容" [ref=f4e31]
+          - button "搜索" [ref=f4e32] [cursor=pointer]
+        - generic [ref=f4e33]:
+          - generic [ref=f4e34]:
+            - definition [ref=f4e35]: "0"
+            - term [ref=f4e36]: 帖子
+          - generic [ref=f4e37]:
+            - definition [ref=f4e38]: "0"
+            - term [ref=f4e39]: 技术问答
+          - generic [ref=f4e40]:
+            - definition [ref=f4e41]: "0"
+            - term [ref=f4e42]: 开发者回答
+          - generic [ref=f4e43]:
+            - definition [ref=f4e44]: "0"
+            - term [ref=f4e45]: 社区活动数
+      - generic [ref=f4e47]:
+        - generic [ref=f4e48]:
+          - navigation "内容分类" [ref=f4e49]:
+            - generic [ref=f4e50]:
+              - generic [ref=f4e51]: 领域
+              - link "全部" [ref=f4e53] [cursor=pointer]:
+                - /url: /
+          - generic [ref=f4e60]:
+            - generic [ref=f4e61]:
+              - generic [aria-hidden] [ref=f4e62]: 全部领域
+              - tablist "全部领域下的内容" [ref=f4e65]:
+                - tab "全部" [ref=f4e66] [cursor=pointer]
+                - tab "推荐" [selected] [ref=f4e67] [cursor=pointer]
+                - tab "热门" [ref=f4e68] [cursor=pointer]
+                - tab "最新" [ref=f4e69] [cursor=pointer]
+                - tab "问答" [ref=f4e70] [cursor=pointer]
+            - link "发帖子" [ref=f4e72] [cursor=pointer]:
+              - /url: /creator/post
+        - generic [ref=f4e75]:
+          - main [ref=f4e76]
+          - complementary [ref=f4e82]:
+            - heading [level=3] [ref=f4e84]:
+              - text: 社区活动
+              - link "全部" [ref=f4e88] [cursor=pointer]:
+                - /url: /activities
+            - generic [ref=f4e91]:
+              - heading "热门帖子" [level=3] [ref=f4e92]
+              - list
+            - heading "等你来答" [level=3] [ref=f4e97]
+  - contentinfo [ref=f4e101]:
+    - generic [ref=f4e102]:
+      - generic [ref=f4e103]:
+        - img "华为云" [ref=f4e104]
+        - paragraph [ref=f4e105]: 开发者社区 · 交流与知识共享
+      - navigation [ref=f4e106]:
+        - link "社区内容" [ref=f4e107] [cursor=pointer]:
+          - /url: /
+        - link "活动" [ref=f4e108] [cursor=pointer]:
+          - /url: /activities
+        - link "问卷" [ref=f4e109] [cursor=pointer]:
+          - /url: /surveys
+        - link "创作中心" [ref=f4e110] [cursor=pointer]:
+          - /url: /creator
+    - generic [ref=f4e111]:
+      - generic [ref=f4e112]: © 2026 华为云开发者社区
+      - generic [ref=f4e113]: huaweicloud.atomgit.com

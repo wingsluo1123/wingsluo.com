@@ -1,0 +1,684 @@
+- generic [ref=e2]:
+  - generic [ref=e3]:
+    - link "Skip to content" [ref=e4] [cursor=pointer]:
+      - /url: "#start-of-content"
+    - banner [ref=e9]:
+      - heading "Navigation Menu" [level=2] [ref=e10]
+      - generic [ref=e11]:
+        - link "Homepage" [ref=e14] [cursor=pointer]:
+          - /url: /
+        - generic [ref=e17]:
+          - navigation "Global" [ref=e18]:
+            - list [ref=e19]:
+              - listitem [ref=e20]:
+                - button "Products" [ref=e22] [cursor=pointer]
+              - listitem [ref=e25]:
+                - button "Developers" [ref=e27] [cursor=pointer]
+              - listitem [ref=e30]:
+                - button "Businesses" [ref=e32] [cursor=pointer]
+              - listitem [ref=e35]:
+                - button "Resources" [ref=e37] [cursor=pointer]
+              - listitem [ref=e40]:
+                - link "Pricing" [ref=e41] [cursor=pointer]:
+                  - /url: https://github.com/pricing
+          - generic [ref=e42]:
+            - button "Search or jump to, type / to search" [ref=e44] [cursor=pointer]:
+              - generic [ref=e47]:
+                - generic [ref=e48]: Search
+                - generic [aria-hidden] [ref=e49]: /
+            - generic [ref=e50]:
+              - link "Sign in" [ref=e52] [cursor=pointer]:
+                - /url: /login?return_to=https%3A%2F%2Fgithub.com%2Fatom%2Fatom
+              - link "Sign up" [ref=e55] [cursor=pointer]:
+                - /url: /signup?ref_cta=Sign+up&ref_loc=header+logged+out&ref_page=%2F%3Cuser-name%3E%2F%3Crepo-name%3E&source=header-repo&source_repo=atom%2Fatom
+              - button "Appearance settings" [ref=e58] [cursor=pointer]
+  - main [ref=e65]:
+    - generic [ref=e66]: This repository was archived by the owner on Mar 3, 2023. It is now read-only.
+    - generic "Global navigation menu" [ref=e69]:
+      - navigation "Breadcrumbs" [ref=e72]:
+        - list [ref=e73]:
+          - listitem [ref=e74]:
+            - link "atom" [ref=e75] [cursor=pointer]:
+              - /url: /atom
+          - listitem [ref=e77]:
+            - link "atom" [ref=e78] [cursor=pointer]:
+              - /url: /atom/atom
+      - heading "Repository navigation" [level=2] [ref=e81]
+      - navigation "Repository" [ref=e82]:
+        - list [ref=e83]:
+          - listitem [ref=e84]:
+            - link "Code" [ref=e85] [cursor=pointer]:
+              - /url: /atom/atom
+          - listitem [ref=e90]:
+            - link "Issues (962)" [ref=e91] [cursor=pointer]:
+              - /url: /atom/atom/issues
+              - generic [ref=e96]: Issues
+              - generic [ref=e97]:
+                - generic [aria-hidden] [ref=e98]: "962"
+                - generic [ref=e99]: (962)
+          - listitem [ref=e100]:
+            - link "Pull requests (31)" [ref=e101] [cursor=pointer]:
+              - /url: /atom/atom/pulls
+              - generic [ref=e105]: Pull requests
+              - generic [ref=e106]:
+                - generic [aria-hidden] [ref=e107]: "31"
+                - generic [ref=e108]: (31)
+          - listitem [ref=e109]:
+            - link "Discussions" [ref=e110] [cursor=pointer]:
+              - /url: /atom/atom/discussions
+          - listitem [ref=e115]:
+            - link "Actions" [ref=e116] [cursor=pointer]:
+              - /url: /atom/atom/actions
+          - listitem [ref=e121]:
+            - link "Security and quality" [ref=e122] [cursor=pointer]:
+              - /url: /atom/atom/security
+          - listitem [ref=e127]:
+            - link "Insights" [ref=e128] [cursor=pointer]:
+              - /url: /atom/atom/insights
+    - generic [ref=e145]:
+      - generic [ref=e149]:
+        - generic [ref=e152]:
+          - img "atom" [ref=e153]
+          - generic "atom" [ref=e154]:
+            - strong [ref=e155]:
+              - link "atom" [ref=e156] [cursor=pointer]:
+                - /url: /atom/atom
+          - generic [ref=e157]: Public archive
+        - list [ref=e159]:
+          - listitem [ref=e160]:
+            - link "You must be signed in to change notification settings" [ref=e161] [cursor=pointer]:
+              - /url: /login?return_to=%2Fatom%2Fatom
+              - generic [ref=e162]: Notifications
+          - listitem [ref=e164]:
+            - link "You must be signed in to fork a repository" [ref=e165] [cursor=pointer]:
+              - /url: /login?return_to=%2Fatom%2Fatom
+              - generic [ref=e167]:
+                - text: Fork
+                - generic [aria-hidden] [ref=e168]: 17.1k
+                - generic [ref=e169]: (17.1k)
+          - listitem [ref=e170]:
+            - link "Star (60.7k)" [ref=e171] [cursor=pointer]:
+              - /url: /login?return_to=%2Fatom%2Fatom
+              - generic [ref=e173]:
+                - text: Star
+                - generic [aria-hidden] [ref=e174]: 60.7k
+                - generic [ref=e175]: (60.7k)
+      - generic [ref=e176]:
+        - generic [ref=e179]:
+          - generic [ref=e180]:
+            - generic [ref=e181]:
+              - button "master branch" [ref=e183] [cursor=pointer]:
+                - generic [ref=e184]: master
+              - generic [ref=e188]:
+                - link "Branches" [ref=e189] [cursor=pointer]:
+                  - /url: /atom/atom/branches
+                - link "Tags" [ref=e192] [cursor=pointer]:
+                  - /url: /atom/atom/tags
+            - generic [ref=e195]:
+              - combobox "Go to file" [ref=e203]
+              - button "Code" [ref=e204] [cursor=pointer]
+          - generic [ref=e207]:
+            - generic [ref=e208]:
+              - generic [ref=e210]:
+                - heading "Latest commit" [level=2] [ref=e211]
+                - generic [ref=e214]:
+                  - heading "History" [level=2] [ref=e215]
+                  - link "38,533 Commits" [ref=e216] [cursor=pointer]:
+                    - /url: /atom/atom/commits/master/
+              - heading "Folders and files" [level=2] [ref=e219]
+              - table "Folders and files" [ref=e221]:
+                - rowgroup:
+                  - row "Name Last commit message Last commit date":
+                    - columnheader "Name"
+                    - columnheader "Last commit message"
+                    - columnheader "Last commit date"
+                - rowgroup [ref=e222]:
+                  - row [ref=e223]:
+                    - cell [ref=e224]:
+                      - link ".github, (Directory)" [ref=e231] [cursor=pointer]:
+                        - /url: /atom/atom/tree/master/.github
+                        - text: .github
+                    - cell [ref=e232]
+                    - cell [ref=e234]
+                  - row [ref=e237]:
+                    - cell [ref=e238]:
+                      - link "apm, (Directory)" [ref=e245] [cursor=pointer]:
+                        - /url: /atom/atom/tree/master/apm
+                        - text: apm
+                    - cell [ref=e246]
+                    - cell [ref=e248]
+                  - row [ref=e251]:
+                    - cell [ref=e252]:
+                      - link "benchmarks, (Directory)" [ref=e259] [cursor=pointer]:
+                        - /url: /atom/atom/tree/master/benchmarks
+                        - text: benchmarks
+                    - cell [ref=e260]
+                    - cell [ref=e262]
+                  - row [ref=e265]:
+                    - cell [ref=e266]:
+                      - link "docs, (Directory)" [ref=e273] [cursor=pointer]:
+                        - /url: /atom/atom/tree/master/docs
+                        - text: docs
+                    - cell [ref=e274]
+                    - cell [ref=e276]
+                  - row [ref=e279]:
+                    - cell [ref=e280]:
+                      - link "dot-atom, (Directory)" [ref=e287] [cursor=pointer]:
+                        - /url: /atom/atom/tree/master/dot-atom
+                        - text: dot-atom
+                    - cell [ref=e288]
+                    - cell [ref=e290]
+                  - row [ref=e293]:
+                    - cell [ref=e294]:
+                      - link "exports, (Directory)" [ref=e301] [cursor=pointer]:
+                        - /url: /atom/atom/tree/master/exports
+                        - text: exports
+                    - cell [ref=e302]
+                    - cell [ref=e304]
+                  - row [ref=e307]:
+                    - cell [ref=e308]:
+                      - link "keymaps, (Directory)" [ref=e315] [cursor=pointer]:
+                        - /url: /atom/atom/tree/master/keymaps
+                        - text: keymaps
+                    - cell [ref=e316]
+                    - cell [ref=e318]
+                  - row [ref=e321]:
+                    - cell [ref=e322]:
+                      - link "menus, (Directory)" [ref=e329] [cursor=pointer]:
+                        - /url: /atom/atom/tree/master/menus
+                        - text: menus
+                    - cell [ref=e330]
+                    - cell [ref=e332]
+                  - row [ref=e335]:
+                    - cell [ref=e336]:
+                      - link "packages, (Directory)" [ref=e343] [cursor=pointer]:
+                        - /url: /atom/atom/tree/master/packages
+                        - text: packages
+                    - cell [ref=e344]
+                    - cell [ref=e346]
+                  - row [ref=e349]:
+                    - cell [ref=e350]:
+                      - link "resources, (Directory)" [ref=e357] [cursor=pointer]:
+                        - /url: /atom/atom/tree/master/resources
+                        - text: resources
+                    - cell [ref=e358]
+                    - cell [ref=e360]
+                  - row [ref=e363]:
+                    - cell [ref=e364]:
+                      - link "script, (Directory)" [ref=e371] [cursor=pointer]:
+                        - /url: /atom/atom/tree/master/script
+                        - text: script
+                    - cell [ref=e372]
+                    - cell [ref=e374]
+                  - row [ref=e377]:
+                    - cell [ref=e378]:
+                      - link "spec, (Directory)" [ref=e385] [cursor=pointer]:
+                        - /url: /atom/atom/tree/master/spec
+                        - text: spec
+                    - cell [ref=e386]
+                    - cell [ref=e388]
+                  - row [ref=e391]:
+                    - cell [ref=e392]:
+                      - link "src, (Directory)" [ref=e399] [cursor=pointer]:
+                        - /url: /atom/atom/tree/master/src
+                        - text: src
+                    - cell [ref=e400]
+                    - cell [ref=e402]
+                  - row [ref=e405]:
+                    - cell [ref=e406]:
+                      - link "static, (Directory)" [ref=e413] [cursor=pointer]:
+                        - /url: /atom/atom/tree/master/static
+                        - text: static
+                    - cell [ref=e414]
+                    - cell [ref=e416]
+                  - row [ref=e419]:
+                    - cell [ref=e420]:
+                      - link "vendor, (Directory)" [ref=e427] [cursor=pointer]:
+                        - /url: /atom/atom/tree/master/vendor
+                        - text: vendor
+                    - cell [ref=e428]
+                    - cell [ref=e430]
+                  - row [ref=e433]:
+                    - cell [ref=e434]:
+                      - link ".coffeelintignore, (File)" [ref=e441] [cursor=pointer]:
+                        - /url: /atom/atom/blob/master/.coffeelintignore
+                        - text: .coffeelintignore
+                    - cell [ref=e442]
+                    - cell [ref=e444]
+                  - row [ref=e447]:
+                    - cell [ref=e448]:
+                      - link ".eslintignore, (File)" [ref=e455] [cursor=pointer]:
+                        - /url: /atom/atom/blob/master/.eslintignore
+                        - text: .eslintignore
+                    - cell [ref=e456]
+                    - cell [ref=e458]
+                  - row [ref=e461]:
+                    - cell [ref=e462]:
+                      - link ".eslintrc.json, (File)" [ref=e469] [cursor=pointer]:
+                        - /url: /atom/atom/blob/master/.eslintrc.json
+                        - text: .eslintrc.json
+                    - cell [ref=e470]
+                    - cell [ref=e472]
+                  - row [ref=e475]:
+                    - cell [ref=e476]:
+                      - link ".gitattributes, (File)" [ref=e483] [cursor=pointer]:
+                        - /url: /atom/atom/blob/master/.gitattributes
+                        - text: .gitattributes
+                    - cell [ref=e484]
+                    - cell [ref=e486]
+                  - row [ref=e489]:
+                    - cell [ref=e490]:
+                      - link ".gitignore, (File)" [ref=e497] [cursor=pointer]:
+                        - /url: /atom/atom/blob/master/.gitignore
+                        - text: .gitignore
+                    - cell [ref=e498]
+                    - cell [ref=e500]
+                  - row [ref=e503]:
+                    - cell [ref=e504]:
+                      - link ".prettierrc, (File)" [ref=e511] [cursor=pointer]:
+                        - /url: /atom/atom/blob/master/.prettierrc
+                        - text: .prettierrc
+                    - cell [ref=e512]
+                    - cell [ref=e514]
+                  - row [ref=e517]:
+                    - cell [ref=e518]:
+                      - link "CHANGELOG.md, (File)" [ref=e525] [cursor=pointer]:
+                        - /url: /atom/atom/blob/master/CHANGELOG.md
+                        - text: CHANGELOG.md
+                    - cell [ref=e526]
+                    - cell [ref=e528]
+                  - row [ref=e531]:
+                    - cell [ref=e532]:
+                      - link "CODE_OF_CONDUCT.md, (File)" [ref=e539] [cursor=pointer]:
+                        - /url: /atom/atom/blob/master/CODE_OF_CONDUCT.md
+                        - text: CODE_OF_CONDUCT.md
+                    - cell [ref=e540]
+                    - cell [ref=e542]
+                  - row [ref=e545]:
+                    - cell [ref=e546]:
+                      - link "CONTRIBUTING.md, (File)" [ref=e553] [cursor=pointer]:
+                        - /url: /atom/atom/blob/master/CONTRIBUTING.md
+                        - text: CONTRIBUTING.md
+                    - cell [ref=e554]
+                    - cell [ref=e556]
+                  - row [ref=e559]:
+                    - cell [ref=e560]:
+                      - link "Dockerfile, (File)" [ref=e567] [cursor=pointer]:
+                        - /url: /atom/atom/blob/master/Dockerfile
+                        - text: Dockerfile
+                    - cell [ref=e568]
+                    - cell [ref=e570]
+                  - row [ref=e573]:
+                    - cell [ref=e574]:
+                      - link "LICENSE.md, (File)" [ref=e581] [cursor=pointer]:
+                        - /url: /atom/atom/blob/master/LICENSE.md
+                        - text: LICENSE.md
+                    - cell [ref=e582]
+                    - cell [ref=e584]
+                  - row [ref=e587]:
+                    - cell [ref=e588]:
+                      - link "PULL_REQUEST_TEMPLATE.md, (File)" [ref=e595] [cursor=pointer]:
+                        - /url: /atom/atom/blob/master/PULL_REQUEST_TEMPLATE.md
+                        - text: PULL_REQUEST_TEMPLATE.md
+                    - cell [ref=e596]
+                    - cell [ref=e598]
+                  - row [ref=e601]:
+                    - cell [ref=e602]:
+                      - link "README.md, (File)" [ref=e609] [cursor=pointer]:
+                        - /url: /atom/atom/blob/master/README.md
+                        - text: README.md
+                    - cell [ref=e610]
+                    - cell [ref=e612]
+                  - row [ref=e615]:
+                    - cell [ref=e616]:
+                      - link "SUPPORT.md, (File)" [ref=e623] [cursor=pointer]:
+                        - /url: /atom/atom/blob/master/SUPPORT.md
+                        - text: SUPPORT.md
+                    - cell [ref=e624]
+                    - cell [ref=e626]
+                  - row [ref=e629]:
+                    - cell [ref=e630]:
+                      - link "atom.sh, (File)" [ref=e637] [cursor=pointer]:
+                        - /url: /atom/atom/blob/master/atom.sh
+                        - text: atom.sh
+                    - cell [ref=e638]
+                    - cell [ref=e640]
+                  - row [ref=e643]:
+                    - cell [ref=e644]:
+                      - link "coffeelint.json, (File)" [ref=e651] [cursor=pointer]:
+                        - /url: /atom/atom/blob/master/coffeelint.json
+                        - text: coffeelint.json
+                    - cell [ref=e652]
+                    - cell [ref=e654]
+                  - row [ref=e657]:
+                    - cell [ref=e658]:
+                      - link "package-lock.json, (File)" [ref=e665] [cursor=pointer]:
+                        - /url: /atom/atom/blob/master/package-lock.json
+                        - text: package-lock.json
+                    - cell [ref=e666]
+                    - cell [ref=e668]
+                  - row [ref=e671]:
+                    - cell [ref=e672]:
+                      - link "package.json, (File)" [ref=e679] [cursor=pointer]:
+                        - /url: /atom/atom/blob/master/package.json
+                        - text: package.json
+                    - cell [ref=e680]
+                    - cell [ref=e682]
+                  - row [ref=e685]:
+                    - cell [ref=e686]:
+                      - link "stylelint.config.js, (File)" [ref=e693] [cursor=pointer]:
+                        - /url: /atom/atom/blob/master/stylelint.config.js
+                        - text: stylelint.config.js
+                    - cell [ref=e694]
+                    - cell [ref=e696]
+            - generic [ref=e700]:
+              - generic [ref=e701]:
+                - heading "Repository files navigation" [level=2] [ref=e702]
+                - navigation "Repository files" [ref=e703]:
+                  - list [ref=e704]:
+                    - listitem [ref=e705]:
+                      - link "README" [ref=e706] [cursor=pointer]:
+                        - /url: "#"
+                    - listitem [ref=e711]:
+                      - link "Code of conduct" [ref=e712] [cursor=pointer]:
+                        - /url: "#"
+                    - listitem [ref=e717]:
+                      - link "Contributing" [ref=e718] [cursor=pointer]:
+                        - /url: "#"
+                    - listitem [ref=e723]:
+                      - link "MIT license" [ref=e724] [cursor=pointer]:
+                        - /url: "#"
+                - button "Outline" [ref=e729] [cursor=pointer]
+              - article [ref=e733]:
+                - generic [ref=e734]:
+                  - heading "Atom" [level=1] [ref=e735]
+                  - 'link "Permalink: Atom" [ref=e736] [cursor=pointer]':
+                    - /url: "#atom"
+                - paragraph [ref=e739]:
+                  - link [ref=e740] [cursor=pointer]:
+                    - /url: https://dev.azure.com/github/Atom/_build/latest?definitionId=32&branchName=master
+                    - img "Build status" [ref=e741]
+                - blockquote [ref=e742]:
+                  - paragraph [ref=e743]:
+                    - text: Atom and all repositories under Atom will be archived on December 15, 2022. Learn more in our
+                    - link "official announcement" [ref=e744] [cursor=pointer]:
+                      - /url: https://github.blog/2022-06-08-sunsetting-atom/
+                - paragraph [ref=e745]:
+                  - text: Atom is a hackable text editor for the 21st century, built on
+                  - link "Electron" [ref=e746] [cursor=pointer]:
+                    - /url: https://github.com/electron/electron
+                  - text: ", and based on everything we love about our favorite editors. We designed it to be deeply customizable, but still approachable using the default configuration."
+                - paragraph [ref=e747]:
+                  - link [ref=e748] [cursor=pointer]:
+                    - /url: https://user-images.githubusercontent.com/378023/49132477-f4b77680-f31f-11e8-8357-ac6491761c6c.png
+                    - img "Atom" [ref=e749]
+                - paragraph [ref=e750]:
+                  - link [ref=e751] [cursor=pointer]:
+                    - /url: https://user-images.githubusercontent.com/378023/49132478-f4b77680-f31f-11e8-9e10-e8454d8d9b7e.png
+                    - img "Atom Screenshot" [ref=e752]
+                - paragraph [ref=e753]:
+                  - text: Visit
+                  - link "atom.io" [ref=e754] [cursor=pointer]:
+                    - /url: https://atom.io
+                  - text: to learn more or visit the
+                  - link "Atom forum" [ref=e755] [cursor=pointer]:
+                    - /url: https://github.com/atom/atom/discussions
+                  - text: .
+                - paragraph [ref=e756]:
+                  - text: Follow
+                  - link "@AtomEditor" [ref=e757] [cursor=pointer]:
+                    - /url: https://twitter.com/atomeditor
+                  - text: on Twitter for important announcements.
+                - paragraph [ref=e758]:
+                  - text: This project adheres to the Contributor Covenant
+                  - link "code of conduct" [ref=e759] [cursor=pointer]:
+                    - /url: /atom/atom/blob/master/CODE_OF_CONDUCT.md
+                  - text: . By participating, you are expected to uphold this code. Please report unacceptable behavior to
+                  - link "atom@github.com" [ref=e760] [cursor=pointer]:
+                    - /url: mailto:atom@github.com
+                  - text: .
+                - generic [ref=e761]:
+                  - heading "Documentation" [level=2] [ref=e762]
+                  - 'link "Permalink: Documentation" [ref=e763] [cursor=pointer]':
+                    - /url: "#documentation"
+                - paragraph [ref=e766]:
+                  - text: If you want to read about using Atom or developing packages in Atom, the
+                  - link "Atom Flight Manual" [ref=e767] [cursor=pointer]:
+                    - /url: https://flight-manual.atom.io
+                  - text: is free and available online. You can find the source to the manual in
+                  - link "atom/flight-manual.atom.io" [ref=e768] [cursor=pointer]:
+                    - /url: https://github.com/atom/flight-manual.atom.io
+                  - text: .
+                - paragraph [ref=e769]:
+                  - text: The
+                  - link "API reference" [ref=e770] [cursor=pointer]:
+                    - /url: https://atom.io/docs/api
+                  - text: for developing packages is also documented on Atom.io.
+                - generic [ref=e771]:
+                  - heading "Installing" [level=2] [ref=e772]
+                  - 'link "Permalink: Installing" [ref=e773] [cursor=pointer]':
+                    - /url: "#installing"
+                - generic [ref=e776]:
+                  - heading "Prerequisites" [level=3] [ref=e777]
+                  - 'link "Permalink: Prerequisites" [ref=e778] [cursor=pointer]':
+                    - /url: "#prerequisites"
+                - list [ref=e781]:
+                  - listitem [ref=e782]:
+                    - link "Git" [ref=e783] [cursor=pointer]:
+                      - /url: https://git-scm.com
+                - generic [ref=e784]:
+                  - heading "macOS" [level=3] [ref=e785]
+                  - 'link "Permalink: macOS" [ref=e786] [cursor=pointer]':
+                    - /url: "#macos"
+                - paragraph [ref=e789]:
+                  - text: Download the latest
+                  - link "Atom release" [ref=e790] [cursor=pointer]:
+                    - /url: https://github.com/atom/atom/releases/latest
+                  - text: .
+                - paragraph [ref=e791]: Atom will automatically update when a new release is available.
+                - generic [ref=e792]:
+                  - heading "Windows" [level=3] [ref=e793]
+                  - 'link "Permalink: Windows" [ref=e794] [cursor=pointer]':
+                    - /url: "#windows"
+                - paragraph [ref=e797]:
+                  - text: Download the latest
+                  - link "Atom installer" [ref=e798] [cursor=pointer]:
+                    - /url: https://github.com/atom/atom/releases/latest
+                  - text: .
+                  - code [ref=e799]: AtomSetup.exe
+                  - text: is 32-bit. For 64-bit systems, download
+                  - code [ref=e800]: AtomSetup-x64.exe
+                  - text: .
+                - paragraph [ref=e801]: Atom will automatically update when a new release is available.
+                - paragraph [ref=e802]:
+                  - text: You can also download
+                  - code [ref=e803]: atom-windows.zip
+                  - text: (32-bit) or
+                  - code [ref=e804]: atom-x64-windows.zip
+                  - text: (64-bit) from the
+                  - link "releases page" [ref=e805] [cursor=pointer]:
+                    - /url: https://github.com/atom/atom/releases/latest
+                  - text: . The
+                  - code [ref=e806]: .zip
+                  - text: version will not automatically update.
+                - paragraph [ref=e807]:
+                  - text: Using
+                  - link "Chocolatey" [ref=e808] [cursor=pointer]:
+                    - /url: https://chocolatey.org
+                  - text: "? Run"
+                  - code [ref=e809]: cinst Atom
+                  - text: to install the latest version of Atom.
+                - generic [ref=e810]:
+                  - heading "Linux" [level=3] [ref=e811]
+                  - 'link "Permalink: Linux" [ref=e812] [cursor=pointer]':
+                    - /url: "#linux"
+                - paragraph [ref=e815]: Atom is only available for 64-bit Linux systems.
+                - paragraph [ref=e816]:
+                  - text: Configure your distribution's package manager to install and update Atom by following the
+                  - link "Linux installation instructions" [ref=e817] [cursor=pointer]:
+                    - /url: https://flight-manual.atom.io/getting-started/sections/installing-atom/#platform-linux
+                  - text: in the Flight Manual. You will also find instructions on how to install Atom's official Linux packages without using a package repository, though you will not get automatic updates after installing Atom this way.
+                - generic [ref=e818]:
+                  - heading "Archive extraction" [level=4] [ref=e819]
+                  - 'link "Permalink: Archive extraction" [ref=e820] [cursor=pointer]':
+                    - /url: "#archive-extraction"
+                - paragraph [ref=e823]:
+                  - text: An archive is available for people who don't want to install
+                  - code [ref=e824]: atom
+                  - text: as root.
+                - paragraph [ref=e825]: This version enables you to install multiple Atom versions in parallel. It has been built on Ubuntu 64-bit, but should be compatible with other Linux distributions.
+                - list [ref=e826]:
+                  - listitem [ref=e827]: "Install dependencies (on Ubuntu):"
+                - generic [ref=e828]:
+                  - generic [ref=e829]: sudo apt install git libasound2 libcurl4 libgbm1 libgcrypt20 libgtk-3-0 libnotify4 libnss3 libglib2.0-bin xdg-utils libx11-xcb1 libxcb-dri3-0 libxss1 libxtst6 libxkbfile1
+                  - button "Copy code to clipboard" [ref=e831] [cursor=pointer]
+                - list [ref=e835]:
+                  - listitem [ref=e836]:
+                    - text: Download
+                    - code [ref=e837]: atom-amd64.tar.gz
+                    - text: from the
+                    - link "Atom releases page" [ref=e838] [cursor=pointer]:
+                      - /url: https://github.com/atom/atom/releases/latest
+                    - text: .
+                  - listitem [ref=e839]:
+                    - text: Run
+                    - code [ref=e840]: tar xf atom-amd64.tar.gz
+                    - text: in the directory where you want to extract the Atom folder.
+                  - listitem [ref=e841]:
+                    - text: Launch Atom using the installed
+                    - code [ref=e842]: atom
+                    - text: command from the newly extracted directory.
+                - paragraph [ref=e843]: The Linux version does not currently automatically update so you will need to repeat these steps to upgrade to future releases.
+                - generic [ref=e844]:
+                  - heading "Building" [level=2] [ref=e845]
+                  - 'link "Permalink: Building" [ref=e846] [cursor=pointer]':
+                    - /url: "#building"
+                - list [ref=e849]:
+                  - listitem [ref=e850]:
+                    - link "Linux" [ref=e851] [cursor=pointer]:
+                      - /url: https://flight-manual.atom.io/hacking-atom/sections/hacking-on-atom-core/#platform-linux
+                  - listitem [ref=e852]:
+                    - link "macOS" [ref=e853] [cursor=pointer]:
+                      - /url: https://flight-manual.atom.io/hacking-atom/sections/hacking-on-atom-core/#platform-mac
+                  - listitem [ref=e854]:
+                    - link "Windows" [ref=e855] [cursor=pointer]:
+                      - /url: https://flight-manual.atom.io/hacking-atom/sections/hacking-on-atom-core/#platform-windows
+                - generic [ref=e856]:
+                  - heading "Discussion" [level=2] [ref=e857]
+                  - 'link "Permalink: Discussion" [ref=e858] [cursor=pointer]':
+                    - /url: "#discussion"
+                - list [ref=e861]:
+                  - listitem [ref=e862]:
+                    - text: Discuss Atom on
+                    - link "GitHub Discussions" [ref=e863] [cursor=pointer]:
+                      - /url: https://github.com/atom/atom/discussions
+                - generic [ref=e864]:
+                  - heading "License" [level=2] [ref=e865]
+                  - 'link "Permalink: License" [ref=e866] [cursor=pointer]':
+                    - /url: "#license"
+                - paragraph [ref=e869]:
+                  - link "MIT" [ref=e870] [cursor=pointer]:
+                    - /url: https://github.com/atom/atom/blob/master/LICENSE.md
+                - paragraph [ref=e871]:
+                  - text: When using the Atom or other GitHub logos, be sure to follow the
+                  - link "GitHub logo guidelines" [ref=e872] [cursor=pointer]:
+                    - /url: https://github.com/logos
+                  - text: .
+        - generic [ref=e875]:
+          - generic [ref=e876]:
+            - heading "About" [level=2] [ref=e877]
+            - paragraph [ref=e878]:
+              - img ":atom:" [ref=e879]
+              - text: The hackable text editor
+            - generic "https://atom.io" [ref=e883]:
+              - link "atom.io" [ref=e884] [cursor=pointer]:
+                - /url: https://atom.io
+            - heading "Topics" [level=3] [ref=e885]
+            - generic [ref=e886]:
+              - link "atom" [ref=e887] [cursor=pointer]:
+                - /url: /topics/atom
+              - link "editor" [ref=e888] [cursor=pointer]:
+                - /url: /topics/editor
+              - link "electron" [ref=e889] [cursor=pointer]:
+                - /url: /topics/electron
+              - link "javascript" [ref=e890] [cursor=pointer]:
+                - /url: /topics/javascript
+              - link "linux" [ref=e891] [cursor=pointer]:
+                - /url: /topics/linux
+              - link "macos" [ref=e892] [cursor=pointer]:
+                - /url: /topics/macos
+              - link "windows" [ref=e893] [cursor=pointer]:
+                - /url: /topics/windows
+            - heading "Resources" [level=3] [ref=e894]
+            - link "Readme" [ref=e896] [cursor=pointer]:
+              - /url: "#readme-ov-file"
+            - link "MIT license" [ref=e900] [cursor=pointer]:
+              - /url: "#MIT-1-ov-file"
+            - heading "Code of conduct" [level=3] [ref=e903]
+            - link "Code of conduct" [ref=e905] [cursor=pointer]:
+              - /url: /atom/atom#coc-ov-file
+            - heading "Contributing" [level=3] [ref=e908]
+            - link "Contributing" [ref=e910] [cursor=pointer]:
+              - /url: "#contributing-ov-file"
+            - generic [ref=e913]:
+              - generic [ref=e914]:
+                - link "Activity" [ref=e916] [cursor=pointer]:
+                  - /url: /atom/atom/activity
+                - link "Custom properties" [ref=e920] [cursor=pointer]:
+                  - /url: /atom/atom/custom-properties
+              - generic [ref=e923]:
+                - heading "Stars" [level=3] [ref=e924]
+                - generic [ref=e926]:
+                  - strong [ref=e929]: 60.7k
+                  - text: stars
+                - heading "Watchers" [level=3] [ref=e930]
+                - generic [ref=e932]:
+                  - strong [ref=e935]: "5"
+                  - text: watching
+                - heading "Forks" [level=3] [ref=e936]
+                - link [ref=e938] [cursor=pointer]:
+                  - /url: /atom/atom/forks
+                  - strong [ref=e942]: 17.1k
+                  - text: forks
+            - link "Report repository" [ref=e944] [cursor=pointer]:
+              - /url: /contact/report-content?content_url=https%3A%2F%2Fgithub.com%2Fatom%2Fatom&report=atom+%28user%29
+          - heading "Releases" [level=2] [ref=e946]
+          - heading "Packages" [level=2] [ref=e950]
+          - heading "Used by" [level=2] [ref=e953]
+          - heading "Contributors" [level=2] [ref=e956]
+          - heading "Languages" [level=2] [ref=e959]
+  - contentinfo [ref=e962]:
+    - heading "Footer" [level=2] [ref=e963]
+    - generic [ref=e964]:
+      - generic [ref=e965]:
+        - link "GitHub Homepage" [ref=e966] [cursor=pointer]:
+          - /url: https://github.com
+        - generic [ref=e969]: © 2026 GitHub, Inc.
+      - navigation "Footer" [ref=e970]:
+        - heading "Footer navigation" [level=3] [ref=e971]
+        - list "Footer navigation" [ref=e972]:
+          - listitem [ref=e973]:
+            - link "Terms" [ref=e974] [cursor=pointer]:
+              - /url: https://docs.github.com/site-policy/github-terms/github-terms-of-service
+          - listitem [ref=e975]:
+            - link "Privacy" [ref=e976] [cursor=pointer]:
+              - /url: https://docs.github.com/site-policy/privacy-policies/github-privacy-statement
+          - listitem [ref=e977]:
+            - link "Security" [ref=e978] [cursor=pointer]:
+              - /url: https://github.com/security
+          - listitem [ref=e979]:
+            - link "Status" [ref=e980] [cursor=pointer]:
+              - /url: https://www.githubstatus.com/
+          - listitem [ref=e981]:
+            - link "Community" [ref=e982] [cursor=pointer]:
+              - /url: https://github.community/
+          - listitem [ref=e983]:
+            - link "Docs" [ref=e984] [cursor=pointer]:
+              - /url: https://docs.github.com/
+          - listitem [ref=e985]:
+            - link "Contact" [ref=e986] [cursor=pointer]:
+              - /url: https://support.github.com?tags=dotcom-footer
+          - listitem [ref=e987]:
+            - button "Manage cookies" [ref=e989] [cursor=pointer]
+          - listitem [ref=e990]:
+            - button "Do not share my personal information" [ref=e992] [cursor=pointer]

@@ -1,0 +1,47 @@
+- generic [ref=f1e3]:
+  - banner [ref=f1e4]:
+    - generic [ref=f1e5]:
+      - link "华为云开发者社区首页" [ref=f1e6] [cursor=pointer]:
+        - /url: /
+        - img "华为云" [ref=f1e7]
+        - generic [ref=f1e8]: 开发者社区
+      - navigation [ref=f1e9]:
+        - link "首页" [ref=f1e10] [cursor=pointer]:
+          - /url: /
+        - link "活动" [ref=f1e11] [cursor=pointer]:
+          - /url: /activities
+        - link "问卷" [ref=f1e12] [cursor=pointer]:
+          - /url: /surveys
+      - generic [ref=f1e13]:
+        - searchbox "搜索社区内容" [ref=f1e14]
+        - generic [aria-hidden]: /
+      - generic [ref=f1e15]:
+        - link "创作" [ref=f1e16] [cursor=pointer]:
+          - /url: /creator
+        - button "登录" [ref=f1e19] [cursor=pointer]
+  - main [ref=f1e20]:
+    - generic [ref=f1e21]:
+      - generic [ref=f1e23]:
+        - heading "问卷调查" [level=1] [ref=f1e24]
+        - paragraph [ref=f1e25]: 参与华为云开发者社区调研，帮助我们提供更贴合开发者需求的内容与服务。
+      - generic [ref=f1e27]:
+        - strong [ref=f1e28]: 进行中的问卷
+        - generic [ref=f1e29]: · 0 份
+      - generic [ref=f1e46]: 共 0 条
+  - contentinfo [ref=f1e48]:
+    - generic [ref=f1e49]:
+      - generic [ref=f1e50]:
+        - img "华为云" [ref=f1e51]
+        - paragraph [ref=f1e52]: 开发者社区 · 交流与知识共享
+      - navigation [ref=f1e53]:
+        - link "社区内容" [ref=f1e54] [cursor=pointer]:
+          - /url: /
+        - link "活动" [ref=f1e55] [cursor=pointer]:
+          - /url: /activities
+        - link "问卷" [ref=f1e56] [cursor=pointer]:
+          - /url: /surveys
+        - link "创作中心" [ref=f1e57] [cursor=pointer]:
+          - /url: /creator
+    - generic [ref=f1e58]:
+      - generic [ref=f1e59]: © 2026 华为云开发者社区
+      - generic [ref=f1e60]: huaweicloud.atomgit.com

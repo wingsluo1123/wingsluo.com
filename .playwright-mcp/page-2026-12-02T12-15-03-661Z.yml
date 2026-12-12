@@ -1,0 +1,499 @@
+- generic [ref=f4e3]:
+  - banner [ref=f4e4]:
+    - generic [ref=f4e5]:
+      - link "华为云开发者社区首页" [ref=f4e6] [cursor=pointer]:
+        - /url: /
+        - img "华为云" [ref=f4e7]
+        - generic [ref=f4e8]: 开发者社区
+      - navigation [ref=f4e9]:
+        - link "首页" [ref=f4e10] [cursor=pointer]:
+          - /url: /
+        - link "活动" [ref=f4e11] [cursor=pointer]:
+          - /url: /activities
+        - link "问卷" [ref=f4e12] [cursor=pointer]:
+          - /url: /surveys
+      - generic [ref=f4e13]:
+        - searchbox "搜索社区内容" [ref=f4e14]
+        - generic [aria-hidden]: /
+      - generic [ref=f4e15]:
+        - link "创作" [ref=f4e16] [cursor=pointer]:
+          - /url: /creator
+        - button "登录" [ref=f4e19] [cursor=pointer]
+  - main [ref=f4e20]:
+    - generic [ref=f4e21]:
+      - generic [ref=f4e23]:
+        - generic [ref=f4e24]:
+          - generic [ref=f4e25]: HUAWEI CLOUD · DEVELOPER COMMUNITY
+          - heading "汇聚开发者， 共建云上技术社区" [level=1] [ref=f4e26]: 汇聚开发者，共建云上技术社区
+          - paragraph [ref=f4e27]: 分享云原生、数据库与 AI 实践，提问、回答、参与活动—— 让每一次技术探索都有回应。
+          - search [ref=f4e28]:
+            - searchbox "搜索社区内容" [ref=f4e31]
+            - button "搜索" [ref=f4e32] [cursor=pointer]
+          - generic [ref=f4e153]:
+            - generic [ref=f4e154]: 热门：
+            - link "华为云码道CodeArts" [ref=f4e155] [cursor=pointer]:
+              - /url: /categories/111
+            - link "AI原生Grape" [ref=f4e156] [cursor=pointer]:
+              - /url: /categories/1
+            - link "开发者活动" [ref=f4e157] [cursor=pointer]:
+              - /url: /categories/4
+            - link "问题求助" [ref=f4e158] [cursor=pointer]:
+              - /url: /categories/108
+            - link "HCSD" [ref=f4e159] [cursor=pointer]:
+              - /url: /categories/123
+            - link "行业AI梦工厂" [ref=f4e160] [cursor=pointer]:
+              - /url: /categories/112
+          - generic [ref=f4e33]:
+            - generic [ref=f4e34]:
+              - definition [ref=f4e35]: "557"
+              - term [ref=f4e36]: 帖子
+            - generic [ref=f4e37]:
+              - definition [ref=f4e38]: "0"
+              - term [ref=f4e39]: 技术问答
+            - generic [ref=f4e40]:
+              - definition [ref=f4e41]: "1"
+              - term [ref=f4e42]: 开发者回答
+            - generic [ref=f4e43]:
+              - definition [ref=f4e44]: "2"
+              - term [ref=f4e45]: 社区活动数
+        - region "创作者计划" [ref=f4e114]:
+          - link "CREATOR 你的实践，也值得被看见 发布第一篇帖子，把踩过的坑、调过的参数写下来，让经验被更多开发者检索到。 Markdown · 图片 · 视频 开始创作" [ref=f4e118] [cursor=pointer]:
+            - /url: /creator/post
+            - generic [ref=f4e122]:
+              - generic [ref=f4e123]: CREATOR
+              - heading "你的实践，也值得被看见" [level=3] [ref=f4e128]
+            - generic [ref=f4e129]:
+              - paragraph [ref=f4e130]: 发布第一篇帖子，把踩过的坑、调过的参数写下来，让经验被更多开发者检索到。
+              - generic [ref=f4e131]:
+                - generic [ref=f4e132]: Markdown · 图片 · 视频
+                - generic [ref=f4e134]: 开始创作
+      - generic [ref=f4e47]:
+        - generic [ref=f4e48]:
+          - navigation "内容分类" [ref=f4e49]:
+            - generic [ref=f4e50]:
+              - generic [ref=f4e51]: 领域
+              - generic [ref=f4e52]:
+                - link "全部" [ref=f4e53] [cursor=pointer]:
+                  - /url: /
+                - link "华为云码道CodeArts" [ref=f4e135] [cursor=pointer]:
+                  - /url: /categories/111
+                - link "AI原生Grape" [ref=f4e136] [cursor=pointer]:
+                  - /url: /categories/1
+                - link "开发者活动" [ref=f4e137] [cursor=pointer]:
+                  - /url: /categories/4
+                - link "问题求助" [ref=f4e138] [cursor=pointer]:
+                  - /url: /categories/108
+                - link "HCSD" [ref=f4e139] [cursor=pointer]:
+                  - /url: /categories/123
+                - link "行业AI梦工厂" [ref=f4e140] [cursor=pointer]:
+                  - /url: /categories/112
+                - link "鸿蒙生态" [ref=f4e141] [cursor=pointer]:
+                  - /url: /categories/122
+                - link "华为云确定性运维" [ref=f4e142] [cursor=pointer]:
+                  - /url: /categories/119
+                - link "AI沙箱DevBox" [ref=f4e143] [cursor=pointer]:
+                  - /url: /categories/121
+                - link "开发者隧道DevBridge" [ref=f4e144] [cursor=pointer]:
+                  - /url: /categories/120
+                - link "人工智能" [ref=f4e145] [cursor=pointer]:
+                  - /url: /categories/2
+                - link "数据库" [ref=f4e146] [cursor=pointer]:
+                  - /url: /categories/3
+                - link "开源生态" [ref=f4e147] [cursor=pointer]:
+                  - /url: /categories/5
+                - link "性能调优实践" [ref=f4e148] [cursor=pointer]:
+                  - /url: /categories/105
+              - button "收起" [expanded] [active] [ref=f4e161] [cursor=pointer]
+          - generic [ref=f4e60]:
+            - generic [ref=f4e61]:
+              - generic [aria-hidden] [ref=f4e62]: 全部领域
+              - tablist "全部领域下的内容" [ref=f4e65]:
+                - tab "全部 557" [ref=f4e162] [cursor=pointer]:
+                  - text: 全部
+                  - generic [ref=f4e163]: "557"
+                - tab "推荐" [selected] [ref=f4e67] [cursor=pointer]
+                - tab "热门" [ref=f4e68] [cursor=pointer]
+                - tab "最新" [ref=f4e69] [cursor=pointer]
+                - tab "问答" [ref=f4e70] [cursor=pointer]
+            - link "发帖子" [ref=f4e72] [cursor=pointer]:
+              - /url: /creator/post
+        - generic [ref=f4e75]:
+          - main [ref=f4e76]:
+            - generic [ref=f4e164]:
+              - link "32 万星的 Superpowers 遇上 Grape：我给七步方法论做了一个能落库的技能包 置顶 把 GitHub 爆火的技能框架 obra/superpowers 的七步方法论，映射成 Grape 流水线可落库的编排规则，用 grape-cli 打包上传成技能包（含两次真实报错），并给出单用与组合用的对比与边界。 开源生态 推荐 26 2 1 huqi 社区达人 2026-11-26" [ref=f4e165] [cursor=pointer]:
+                - /url: /articles/17
+                - generic [ref=f4e166]:
+                  - generic [ref=f4e167]:
+                    - heading "32 万星的 Superpowers 遇上 Grape：我给七步方法论做了一个能落库的技能包" [level=3] [ref=f4e168]
+                    - generic [ref=f4e169]: 置顶
+                  - paragraph [ref=f4e170]: 把 GitHub 爆火的技能框架 obra/superpowers 的七步方法论，映射成 Grape 流水线可落库的编排规则，用 grape-cli 打包上传成技能包（含两次真实报错），并给出单用与组合用的对比与边界。
+                  - generic [ref=f4e171]:
+                    - generic [ref=f4e172]: 开源生态
+                    - generic [ref=f4e173]: 推荐
+                  - generic [ref=f4e174]:
+                    - generic [ref=f4e175]: "26"
+                    - generic [ref=f4e178]: "2"
+                    - generic [ref=f4e181]: "1"
+                    - generic [ref=f4e184]:
+                      - text: huqi
+                      - generic "官方认证：社区达人" [ref=f4e185]: 社区达人
+                    - generic [ref=f4e190]: 2026-11-26
+              - link "API 版本号变成 26.0.0 了！升级 HarmonyOS 7 的三个配置项和两个坑 置顶 鸿蒙开发热点系列 · 第 03 篇 ｜ 基于 HarmonyOS 7（API 26.0.0）+ DevEco Studio 26.0.0.865 鸿蒙生态 推荐 49 0 0 鸿蒙开发实践中心 社区达人 2026-11-25" [ref=f4e192] [cursor=pointer]:
+                - /url: /articles/8
+                - generic [ref=f4e193]:
+                  - generic [ref=f4e194]:
+                    - heading "API 版本号变成 26.0.0 了！升级 HarmonyOS 7 的三个配置项和两个坑" [level=3] [ref=f4e195]
+                    - generic [ref=f4e196]: 置顶
+                  - paragraph [ref=f4e197]: 鸿蒙开发热点系列 · 第 03 篇 ｜ 基于 HarmonyOS 7（API 26.0.0）+ DevEco Studio 26.0.0.865
+                  - generic [ref=f4e198]:
+                    - generic [ref=f4e199]: 鸿蒙生态
+                    - generic [ref=f4e200]: 推荐
+                  - generic [ref=f4e201]:
+                    - generic [ref=f4e202]: "49"
+                    - generic [ref=f4e205]: "0"
+                    - generic [ref=f4e208]: "0"
+                    - generic [ref=f4e211]:
+                      - text: 鸿蒙开发实践中心
+                      - generic "官方认证：社区达人" [ref=f4e212]: 社区达人
+                    - generic [ref=f4e217]: 2026-11-25
+              - link "“确定性运维”能力助力云上业务运维体系升级 华为云SRE在短短几年内经历了华为云业务从小量到大量到海量的高速发展，以及新型技术和开发模式引入的全过程。可以用“MATE”来概括过程中所遇到的挑战：M（Messy Complex）解耦的网络；A（Active Iteration）快速迭… 华为云确定性运维 2 0 0 华为云确定性运维 社区达人 2026-12-02" [ref=f4e218] [cursor=pointer]:
+                - /url: /articles/676
+                - generic [ref=f4e219]:
+                  - heading "“确定性运维”能力助力云上业务运维体系升级" [level=3] [ref=f4e221]
+                  - paragraph [ref=f4e222]: 华为云SRE在短短几年内经历了华为云业务从小量到大量到海量的高速发展，以及新型技术和开发模式引入的全过程。可以用“MATE”来概括过程中所遇到的挑战：M（Messy Complex）解耦的网络；A（Active Iteration）快速迭…
+                  - generic [ref=f4e223]: 华为云确定性运维
+                  - generic [ref=f4e225]:
+                    - generic [ref=f4e226]: "2"
+                    - generic [ref=f4e229]: "0"
+                    - generic [ref=f4e232]: "0"
+                    - generic [ref=f4e235]:
+                      - text: 华为云确定性运维
+                      - generic "官方认证：社区达人" [ref=f4e236]: 社区达人
+                    - generic [ref=f4e241]: 2026-12-02
+              - link "华为云SRE确定性运维介绍 华为云SRE（Site Reliability Engineer，站点可用性工程师）是华为云的质量守护者，让华为云稳定可靠是SRE团队的使命，使客户信赖华为云是SRE的目标。 华为云确定性运维 5 0 0 华为云确定性运维 社区达人 2026-12-02" [ref=f4e243] [cursor=pointer]:
+                - /url: /articles/675
+                - generic [ref=f4e244]:
+                  - heading "华为云SRE确定性运维介绍" [level=3] [ref=f4e246]
+                  - paragraph [ref=f4e247]: 华为云SRE（Site Reliability Engineer，站点可用性工程师）是华为云的质量守护者，让华为云稳定可靠是SRE团队的使命，使客户信赖华为云是SRE的目标。
+                  - generic [ref=f4e248]: 华为云确定性运维
+                  - generic [ref=f4e250]:
+                    - generic [ref=f4e251]: "5"
+                    - generic [ref=f4e254]: "0"
+                    - generic [ref=f4e257]: "0"
+                    - generic [ref=f4e260]:
+                      - text: 华为云确定性运维
+                      - generic "官方认证：社区达人" [ref=f4e261]: 社区达人
+                    - generic [ref=f4e266]: 2026-12-02
+              - link "确定性运维@联创营游戏专场东莞站 探索游戏行业云上运维新机遇 如今，云计算在信息时代已经与人们的日常生活息息相关。游戏行业也与云计算密切结合起来，从开发、构建到运营、管理都能够实现高度的自动化，再也不必担心数据处理能力、延迟等问题了。 华为云确定性运维 1 0 0 华为云确定性运维 社区达人 2026-12-02" [ref=f4e267] [cursor=pointer]:
+                - /url: /articles/674
+                - generic [ref=f4e268]:
+                  - heading "确定性运维@联创营游戏专场东莞站 探索游戏行业云上运维新机遇" [level=3] [ref=f4e270]
+                  - paragraph [ref=f4e271]: 如今，云计算在信息时代已经与人们的日常生活息息相关。游戏行业也与云计算密切结合起来，从开发、构建到运营、管理都能够实现高度的自动化，再也不必担心数据处理能力、延迟等问题了。
+                  - generic [ref=f4e272]: 华为云确定性运维
+                  - generic [ref=f4e274]:
+                    - generic [ref=f4e275]: "1"
+                    - generic [ref=f4e278]: "0"
+                    - generic [ref=f4e281]: "0"
+                    - generic [ref=f4e284]:
+                      - text: 华为云确定性运维
+                      - generic "官方认证：社区达人" [ref=f4e285]: 社区达人
+                    - generic [ref=f4e290]: 2026-12-02
+              - link "华为云首次解读高可用模型，以确定性运维保障云上稳定可靠 4月7-8日，GOPS全球运维大会在深圳正式召开。GOPS 全球运维大会由高效运维社区（GreatOPS）、开放运维联盟（OOPSA）和 DevOps 时代社区联合主办，面向互联网、金融、通信及传统行业广大运维技术人员，旨在传播先进技术思… 华为云确定性运维 1 0 0 华为云确定性运维 社区达人 2026-12-02" [ref=f4e292] [cursor=pointer]:
+                - /url: /articles/673
+                - generic [ref=f4e293]:
+                  - heading "华为云首次解读高可用模型，以确定性运维保障云上稳定可靠" [level=3] [ref=f4e295]
+                  - paragraph [ref=f4e296]: 4月7-8日，GOPS全球运维大会在深圳正式召开。GOPS 全球运维大会由高效运维社区（GreatOPS）、开放运维联盟（OOPSA）和 DevOps 时代社区联合主办，面向互联网、金融、通信及传统行业广大运维技术人员，旨在传播先进技术思…
+                  - generic [ref=f4e297]: 华为云确定性运维
+                  - generic [ref=f4e299]:
+                    - generic [ref=f4e300]: "1"
+                    - generic [ref=f4e303]: "0"
+                    - generic [ref=f4e306]: "0"
+                    - generic [ref=f4e309]:
+                      - text: 华为云确定性运维
+                      - generic "官方认证：社区达人" [ref=f4e310]: 社区达人
+                    - generic [ref=f4e315]: 2026-12-02
+              - link "确定性运维@联创营广东游戏行业专场 共探游戏行业用云运维确定性 近年来，移动游戏市场爆发式增长，云在游戏行业迅速普及，低成本上线、弹性好、快速部署、免维护的游戏云平台也受到众多游戏从业者的关注。构建云生态，将成为游戏产业未来的发展趋势。 华为云确定性运维 1 0 0 华为云确定性运维 社区达人 2026-12-02" [ref=f4e317] [cursor=pointer]:
+                - /url: /articles/672
+                - generic [ref=f4e318]:
+                  - heading "确定性运维@联创营广东游戏行业专场 共探游戏行业用云运维确定性" [level=3] [ref=f4e320]
+                  - paragraph [ref=f4e321]: 近年来，移动游戏市场爆发式增长，云在游戏行业迅速普及，低成本上线、弹性好、快速部署、免维护的游戏云平台也受到众多游戏从业者的关注。构建云生态，将成为游戏产业未来的发展趋势。
+                  - generic [ref=f4e322]: 华为云确定性运维
+                  - generic [ref=f4e324]:
+                    - generic [ref=f4e325]: "1"
+                    - generic [ref=f4e328]: "0"
+                    - generic [ref=f4e331]: "0"
+                    - generic [ref=f4e334]:
+                      - text: 华为云确定性运维
+                      - generic "官方认证：社区达人" [ref=f4e335]: 社区达人
+                    - generic [ref=f4e340]: 2026-12-02
+              - link "华为云：数字化时代的“成长引擎” 在所有变化之中，有一个趋势正在变得越来越明显，那就是数字化。 华为云确定性运维 1 0 0 华为云确定性运维 社区达人 2026-12-02" [ref=f4e342] [cursor=pointer]:
+                - /url: /articles/671
+                - generic [ref=f4e343]:
+                  - heading "华为云：数字化时代的“成长引擎”" [level=3] [ref=f4e345]
+                  - paragraph [ref=f4e346]: 在所有变化之中，有一个趋势正在变得越来越明显，那就是数字化。
+                  - generic [ref=f4e347]: 华为云确定性运维
+                  - generic [ref=f4e349]:
+                    - generic [ref=f4e350]: "1"
+                    - generic [ref=f4e353]: "0"
+                    - generic [ref=f4e356]: "0"
+                    - generic [ref=f4e359]:
+                      - text: 华为云确定性运维
+                      - generic "官方认证：社区达人" [ref=f4e360]: 社区达人
+                    - generic [ref=f4e365]: 2026-12-02
+              - link "华为云拉美COMPASS峰会来啦！ 共同探讨云技术如何助力拉美互联网业务增长 华为云确定性运维 1 0 0 华为云确定性运维 社区达人 2026-12-02" [ref=f4e367] [cursor=pointer]:
+                - /url: /articles/670
+                - generic [ref=f4e368]:
+                  - heading "华为云拉美COMPASS峰会来啦！" [level=3] [ref=f4e370]
+                  - paragraph [ref=f4e371]: 共同探讨云技术如何助力拉美互联网业务增长
+                  - generic [ref=f4e372]: 华为云确定性运维
+                  - generic [ref=f4e374]:
+                    - generic [ref=f4e375]: "1"
+                    - generic [ref=f4e378]: "0"
+                    - generic [ref=f4e381]: "0"
+                    - generic [ref=f4e384]:
+                      - text: 华为云确定性运维
+                      - generic "官方认证：社区达人" [ref=f4e385]: 社区达人
+                    - generic [ref=f4e390]: 2026-12-02
+              - link "华为云与拉美企业畅聊确定性运维，构建稳定可靠的云上业务 2023年5月26日，华为云COMPASS拉美技术创新峰会走进华为东莞松山湖基地。在“松湖论道”的主题交流活动上，华为云SRE运维使能中心总监林华鼎、华为云SRE专家余琛分享SRE确定性运维实践，与近200位拉美互联网行业领军人物、商业领… 华为云确定性运维 1 0 0 华为云确定性运维 社区达人 2026-12-02" [ref=f4e392] [cursor=pointer]:
+                - /url: /articles/669
+                - generic [ref=f4e393]:
+                  - heading "华为云与拉美企业畅聊确定性运维，构建稳定可靠的云上业务" [level=3] [ref=f4e395]
+                  - paragraph [ref=f4e396]: 2023年5月26日，华为云COMPASS拉美技术创新峰会走进华为东莞松山湖基地。在“松湖论道”的主题交流活动上，华为云SRE运维使能中心总监林华鼎、华为云SRE专家余琛分享SRE确定性运维实践，与近200位拉美互联网行业领军人物、商业领…
+                  - generic [ref=f4e397]: 华为云确定性运维
+                  - generic [ref=f4e399]:
+                    - generic [ref=f4e400]: "1"
+                    - generic [ref=f4e403]: "0"
+                    - generic [ref=f4e406]: "0"
+                    - generic [ref=f4e409]:
+                      - text: 华为云确定性运维
+                      - generic "官方认证：社区达人" [ref=f4e410]: 社区达人
+                    - generic [ref=f4e415]: 2026-12-02
+              - link "HDC.Cloud 2023|开发者们，确定性运维专题论坛来了！ 一直以来，我们致力于为全球开发者打造一个思想碰撞、技术交流、实操竞技的技术殿堂，让您全面了解并掌握最新的技术动态，为未来的基础创新开拓更广阔的空间。 华为云确定性运维 1 0 0 华为云确定性运维 社区达人 2026-12-02" [ref=f4e417] [cursor=pointer]:
+                - /url: /articles/668
+                - generic [ref=f4e418]:
+                  - heading "HDC.Cloud 2023|开发者们，确定性运维专题论坛来了！" [level=3] [ref=f4e420]
+                  - paragraph [ref=f4e421]: 一直以来，我们致力于为全球开发者打造一个思想碰撞、技术交流、实操竞技的技术殿堂，让您全面了解并掌握最新的技术动态，为未来的基础创新开拓更广阔的空间。
+                  - generic [ref=f4e422]: 华为云确定性运维
+                  - generic [ref=f4e424]:
+                    - generic [ref=f4e425]: "1"
+                    - generic [ref=f4e428]: "0"
+                    - generic [ref=f4e431]: "0"
+                    - generic [ref=f4e434]:
+                      - text: 华为云确定性运维
+                      - generic "官方认证：社区达人" [ref=f4e435]: 社区达人
+                    - generic [ref=f4e440]: 2026-12-02
+              - link "精彩预告：确定性运维专题论坛将亮相华为开发者大会(HDC.Together) 一直以来，我们致力于为全球开发者打造一个思想碰撞、技术交流、实操竞技的技术殿堂，让您全面了解并掌握最新的技术动态，为未来的基础创新开拓更广阔的空间。 华为云确定性运维 1 0 0 华为云确定性运维 社区达人 2026-12-02" [ref=f4e442] [cursor=pointer]:
+                - /url: /articles/667
+                - generic [ref=f4e443]:
+                  - heading "精彩预告：确定性运维专题论坛将亮相华为开发者大会(HDC.Together)" [level=3] [ref=f4e445]
+                  - paragraph [ref=f4e446]: 一直以来，我们致力于为全球开发者打造一个思想碰撞、技术交流、实操竞技的技术殿堂，让您全面了解并掌握最新的技术动态，为未来的基础创新开拓更广阔的空间。
+                  - generic [ref=f4e447]: 华为云确定性运维
+                  - generic [ref=f4e449]:
+                    - generic [ref=f4e450]: "1"
+                    - generic [ref=f4e453]: "0"
+                    - generic [ref=f4e456]: "0"
+                    - generic [ref=f4e459]:
+                      - text: 华为云确定性运维
+                      - generic "官方认证：社区达人" [ref=f4e460]: 社区达人
+                    - generic [ref=f4e465]: 2026-12-02
+              - link "HDC.Cloud 2023 | 确定性运维专题论坛：让运维开发者从“消防员”转型“建筑师“华丽变身 一直以来，我们致力于为全球开发者打造一个思想碰撞、技术交流、实操竞技的技术殿堂，让您全面了解并掌握最新的技术动态，为未来的基础创新开拓更广阔的空间。 华为云确定性运维 1 0 0 华为云确定性运维 社区达人 2026-12-02" [ref=f4e467] [cursor=pointer]:
+                - /url: /articles/666
+                - generic [ref=f4e468]:
+                  - heading "HDC.Cloud 2023 | 确定性运维专题论坛：让运维开发者从“消防员”转型“建筑师“华丽变身" [level=3] [ref=f4e470]
+                  - paragraph [ref=f4e471]: 一直以来，我们致力于为全球开发者打造一个思想碰撞、技术交流、实操竞技的技术殿堂，让您全面了解并掌握最新的技术动态，为未来的基础创新开拓更广阔的空间。
+                  - generic [ref=f4e472]: 华为云确定性运维
+                  - generic [ref=f4e474]:
+                    - generic [ref=f4e475]: "1"
+                    - generic [ref=f4e478]: "0"
+                    - generic [ref=f4e481]: "0"
+                    - generic [ref=f4e484]:
+                      - text: 华为云确定性运维
+                      - generic "官方认证：社区达人" [ref=f4e485]: 社区达人
+                    - generic [ref=f4e490]: 2026-12-02
+              - link "确定性运维解决方案全家桶，保障云上企业稳定可靠 2023年7月8日，华为开发者大会2023（Cloud）上，确定性运维专题论坛成功举办，本次论坛邀请全球开发者共同探讨数字化时代下的确定性运维实践，会上分享了“1+N”工程能力及技术即服务组合的确定性运维解决方案全家桶，来自华为云的技术专… 华为云确定性运维 1 0 0 华为云确定性运维 社区达人 2026-12-02" [ref=f4e492] [cursor=pointer]:
+                - /url: /articles/665
+                - generic [ref=f4e493]:
+                  - heading "确定性运维解决方案全家桶，保障云上企业稳定可靠" [level=3] [ref=f4e495]
+                  - paragraph [ref=f4e496]: 2023年7月8日，华为开发者大会2023（Cloud）上，确定性运维专题论坛成功举办，本次论坛邀请全球开发者共同探讨数字化时代下的确定性运维实践，会上分享了“1+N”工程能力及技术即服务组合的确定性运维解决方案全家桶，来自华为云的技术专…
+                  - generic [ref=f4e497]: 华为云确定性运维
+                  - generic [ref=f4e499]:
+                    - generic [ref=f4e500]: "1"
+                    - generic [ref=f4e503]: "0"
+                    - generic [ref=f4e506]: "0"
+                    - generic [ref=f4e509]:
+                      - text: 华为云确定性运维
+                      - generic "官方认证：社区达人" [ref=f4e510]: 社区达人
+                    - generic [ref=f4e515]: 2026-12-02
+              - link "数智融合：顺丰快递+华为云 ——让运维开发者从“消防员”向“建筑师” 转型 随着物流行业规模快速增长，面对海量C端用户及行业客户，如何提供高效、可靠、安全的物流IT服务，提升物流服务差异化竞争力，是包括顺丰在内的很多头部物流企业的探索和实践的方向。 华为云确定性运维 1 0 0 华为云确定性运维 社区达人 2026-12-02" [ref=f4e517] [cursor=pointer]:
+                - /url: /articles/664
+                - generic [ref=f4e518]:
+                  - heading "数智融合：顺丰快递+华为云 ——让运维开发者从“消防员”向“建筑师” 转型" [level=3] [ref=f4e520]
+                  - paragraph [ref=f4e521]: 随着物流行业规模快速增长，面对海量C端用户及行业客户，如何提供高效、可靠、安全的物流IT服务，提升物流服务差异化竞争力，是包括顺丰在内的很多头部物流企业的探索和实践的方向。
+                  - generic [ref=f4e522]: 华为云确定性运维
+                  - generic [ref=f4e524]:
+                    - generic [ref=f4e525]: "1"
+                    - generic [ref=f4e528]: "0"
+                    - generic [ref=f4e531]: "0"
+                    - generic [ref=f4e534]:
+                      - text: 华为云确定性运维
+                      - generic "官方认证：社区达人" [ref=f4e535]: 社区达人
+                    - generic [ref=f4e540]: 2026-12-02
+              - link "华为云确定性运维，看重大国际赛事登云见智 保障重大国际赛事,是一项极具挑战性的任务。国际重大赛事往往涉及多个领域和行业,如门户、民生、医疗等,同时在赛事期间,网络安全风险高涨,可能遭受各种攻击和干扰,需要保障的范围广、安全性高、难度大；而且城市交通和公共服务面临巨大压力,特别是重… 华为云确定性运维 1 0 0 华为云确定性运维 社区达人 2026-12-02" [ref=f4e542] [cursor=pointer]:
+                - /url: /articles/663
+                - generic [ref=f4e543]:
+                  - heading "华为云确定性运维，看重大国际赛事登云见智" [level=3] [ref=f4e545]
+                  - paragraph [ref=f4e546]: 保障重大国际赛事,是一项极具挑战性的任务。国际重大赛事往往涉及多个领域和行业,如门户、民生、医疗等,同时在赛事期间,网络安全风险高涨,可能遭受各种攻击和干扰,需要保障的范围广、安全性高、难度大；而且城市交通和公共服务面临巨大压力,特别是重…
+                  - generic [ref=f4e547]: 华为云确定性运维
+                  - generic [ref=f4e549]:
+                    - generic [ref=f4e550]: "1"
+                    - generic [ref=f4e553]: "0"
+                    - generic [ref=f4e556]: "0"
+                    - generic [ref=f4e559]:
+                      - text: 华为云确定性运维
+                      - generic "官方认证：社区达人" [ref=f4e560]: 社区达人
+                    - generic [ref=f4e565]: 2026-12-02
+              - link "华为全联接大会2023 | 9月20日，确定性运维专题论坛上海等您！ 华为全联接大会2023将于9月20-22日在上海世博中心召开，本次大会以“加速行业智能化”为主题，汇聚业界思想领袖、商业精英、技术大咖等产业伙伴共同探讨智能化技术的发展方向和未来机遇。 稳定可靠的运维体系是企业智能化的保障，如何应对业务上… 华为云确定性运维 1 0 0 华为云确定性运维 社区达人 2026-12-02" [ref=f4e567] [cursor=pointer]:
+                - /url: /articles/662
+                - generic [ref=f4e568]:
+                  - heading "华为全联接大会2023 | 9月20日，确定性运维专题论坛上海等您！" [level=3] [ref=f4e570]
+                  - paragraph [ref=f4e571]: 华为全联接大会2023将于9月20-22日在上海世博中心召开，本次大会以“加速行业智能化”为主题，汇聚业界思想领袖、商业精英、技术大咖等产业伙伴共同探讨智能化技术的发展方向和未来机遇。 稳定可靠的运维体系是企业智能化的保障，如何应对业务上…
+                  - generic [ref=f4e572]: 华为云确定性运维
+                  - generic [ref=f4e574]:
+                    - generic [ref=f4e575]: "1"
+                    - generic [ref=f4e578]: "0"
+                    - generic [ref=f4e581]: "0"
+                    - generic [ref=f4e584]:
+                      - text: 华为云确定性运维
+                      - generic "官方认证：社区达人" [ref=f4e585]: 社区达人
+                    - generic [ref=f4e590]: 2026-12-02
+              - link "运维体系变革促进云端改革 企业数字化转型的加速器 文章来源：《华为云确定性运维案例集（稳定可靠篇）》 华为云确定性运维 1 0 0 华为云确定性运维 社区达人 2026-12-02" [ref=f4e592] [cursor=pointer]:
+                - /url: /articles/661
+                - generic [ref=f4e593]:
+                  - heading "运维体系变革促进云端改革 企业数字化转型的加速器" [level=3] [ref=f4e595]
+                  - paragraph [ref=f4e596]: 文章来源：《华为云确定性运维案例集（稳定可靠篇）》
+                  - generic [ref=f4e597]: 华为云确定性运维
+                  - generic [ref=f4e599]:
+                    - generic [ref=f4e600]: "1"
+                    - generic [ref=f4e603]: "0"
+                    - generic [ref=f4e606]: "0"
+                    - generic [ref=f4e609]:
+                      - text: 华为云确定性运维
+                      - generic "官方认证：社区达人" [ref=f4e610]: 社区达人
+                    - generic [ref=f4e615]: 2026-12-02
+              - link "高可用架构技术实践 亿级用户数字业务的坚强后盾 文章来源：《华为云确定性运维案例集（稳定可靠篇）》 华为云确定性运维 1 0 0 华为云确定性运维 社区达人 2026-12-02" [ref=f4e617] [cursor=pointer]:
+                - /url: /articles/660
+                - generic [ref=f4e618]:
+                  - heading "高可用架构技术实践 亿级用户数字业务的坚强后盾" [level=3] [ref=f4e620]
+                  - paragraph [ref=f4e621]: 文章来源：《华为云确定性运维案例集（稳定可靠篇）》
+                  - generic [ref=f4e622]: 华为云确定性运维
+                  - generic [ref=f4e624]:
+                    - generic [ref=f4e625]: "1"
+                    - generic [ref=f4e628]: "0"
+                    - generic [ref=f4e631]: "0"
+                    - generic [ref=f4e634]:
+                      - text: 华为云确定性运维
+                      - generic "官方认证：社区达人" [ref=f4e635]: 社区达人
+                    - generic [ref=f4e640]: 2026-12-02
+              - link "全链路可观测性体系实践 构筑汽车应用系统云上堡垒 文章来源：《华为云确定性运维案例集（稳定可靠篇）》 华为云确定性运维 1 0 0 华为云确定性运维 社区达人 2026-12-02" [ref=f4e642] [cursor=pointer]:
+                - /url: /articles/659
+                - generic [ref=f4e643]:
+                  - heading "全链路可观测性体系实践 构筑汽车应用系统云上堡垒" [level=3] [ref=f4e645]
+                  - paragraph [ref=f4e646]: 文章来源：《华为云确定性运维案例集（稳定可靠篇）》
+                  - generic [ref=f4e647]: 华为云确定性运维
+                  - generic [ref=f4e649]:
+                    - generic [ref=f4e650]: "1"
+                    - generic [ref=f4e653]: "0"
+                    - generic [ref=f4e656]: "0"
+                    - generic [ref=f4e659]:
+                      - text: 华为云确定性运维
+                      - generic "官方认证：社区达人" [ref=f4e660]: 社区达人
+                    - generic [ref=f4e665]: 2026-12-02
+          - complementary [ref=f4e82]:
+            - generic [ref=f4e83]:
+              - heading [level=3] [ref=f4e84]:
+                - text: 社区活动
+                - link "全部" [ref=f4e88] [cursor=pointer]:
+                  - /url: /activities
+              - link "AI写码，你来写故事｜华为云码道 × AtomGit「体验官说」专业测评季！ 线上活动 · 2026-11-17" [ref=f4e668] [cursor=pointer]:
+                - /url: /activities/2
+                - generic [ref=f4e672]:
+                  - generic [ref=f4e673]: AI写码，你来写故事｜华为云码道 × AtomGit「体验官说」专业测评季！
+                  - generic [ref=f4e674]:
+                    - generic [ref=f4e675]: 线上活动
+                    - generic [ref=f4e676]: ·
+                    - generic [ref=f4e677]: 2026-11-17
+              - link "一念上手，“码道”成功｜OPC 进化论北京站Meetup 线上直播 ·" [ref=f4e678] [cursor=pointer]:
+                - /url: /activities/3
+                - generic [ref=f4e682]:
+                  - generic [ref=f4e683]: 一念上手，“码道”成功｜OPC 进化论北京站Meetup
+                  - generic [ref=f4e684]:
+                    - generic [ref=f4e685]: 线上直播
+                    - generic [ref=f4e686]: ·
+            - generic [ref=f4e91]:
+              - heading "热门帖子" [level=3] [ref=f4e92]
+              - list [ref=f4e687]:
+                - listitem [ref=f4e688]:
+                  - link "01 API 版本号变成 26.0.0 了！升级 HarmonyOS 7 的三个配置项和两个坑 49 0" [ref=f4e689] [cursor=pointer]:
+                    - /url: /articles/8
+                    - generic [ref=f4e690]: "01"
+                    - generic [ref=f4e691]:
+                      - generic [ref=f4e692]: API 版本号变成 26.0.0 了！升级 HarmonyOS 7 的三个配置项和两个坑
+                      - generic [ref=f4e693]:
+                        - generic [ref=f4e694]: "49"
+                        - generic [ref=f4e697]: "0"
+                - listitem [ref=f4e700]:
+                  - link "02 医疗AI使能平台“注册体验领好礼”活动第二期开始啦！（已结束） 4 0" [ref=f4e701] [cursor=pointer]:
+                    - /url: /articles/164
+                    - generic [ref=f4e702]: "02"
+                    - generic [ref=f4e703]:
+                      - generic [ref=f4e704]: 医疗AI使能平台“注册体验领好礼”活动第二期开始啦！（已结束）
+                      - generic [ref=f4e705]:
+                        - generic [ref=f4e706]: "4"
+                        - generic [ref=f4e709]: "0"
+                - listitem [ref=f4e712]:
+                  - link "03 华为云健康管理助手喊你提建议啦！好礼等你拿~ 5 0" [ref=f4e713] [cursor=pointer]:
+                    - /url: /articles/157
+                    - generic [ref=f4e714]: "03"
+                    - generic [ref=f4e715]:
+                      - generic [ref=f4e716]: 华为云健康管理助手喊你提建议啦！好礼等你拿~
+                      - generic [ref=f4e717]:
+                        - generic [ref=f4e718]: "5"
+                        - generic [ref=f4e721]: "0"
+                - listitem [ref=f4e724]:
+                  - link "04 32 万星的 Superpowers 遇上 Grape：我给七步方法论做了一个能落库的技能包 26 1" [ref=f4e725] [cursor=pointer]:
+                    - /url: /articles/17
+                    - generic [ref=f4e726]: "04"
+                    - generic [ref=f4e727]:
+                      - generic [ref=f4e728]: 32 万星的 Superpowers 遇上 Grape：我给七步方法论做了一个能落库的技能包
+                      - generic [ref=f4e729]:
+                        - generic [ref=f4e730]: "26"
+                        - generic [ref=f4e733]: "1"
+                - listitem [ref=f4e736]:
+                  - link "05 医疗AI使能平台“注册体验领好礼”活动第三期（已结束） 3 0" [ref=f4e737] [cursor=pointer]:
+                    - /url: /articles/188
+                    - generic [ref=f4e738]: "05"
+                    - generic [ref=f4e739]:
+                      - generic [ref=f4e740]: 医疗AI使能平台“注册体验领好礼”活动第三期（已结束）
+                      - generic [ref=f4e741]:
+                        - generic [ref=f4e742]: "3"
+                        - generic [ref=f4e745]: "0"
+            - generic [ref=f4e96]:
+              - heading "等你来答" [level=3] [ref=f4e97]
+              - paragraph [ref=f4e748]: 暂无待解答的问题
+  - contentinfo [ref=f4e101]:
+    - generic [ref=f4e102]:
+      - generic [ref=f4e103]:
+        - img "华为云" [ref=f4e104]
+        - paragraph [ref=f4e105]: 开发者社区 · 交流与知识共享
+      - navigation [ref=f4e106]:
+        - link "社区内容" [ref=f4e107] [cursor=pointer]:
+          - /url: /
+        - link "活动" [ref=f4e108] [cursor=pointer]:
+          - /url: /activities
+        - link "问卷" [ref=f4e109] [cursor=pointer]:
+          - /url: /surveys
+        - link "创作中心" [ref=f4e110] [cursor=pointer]:
+          - /url: /creator
+    - generic [ref=f4e111]:
+      - generic [ref=f4e112]: © 2026 华为云开发者社区
+      - generic [ref=f4e113]: huaweicloud.atomgit.com

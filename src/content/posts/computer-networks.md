@@ -260,14 +260,84 @@ PPP 帧会有定界符，帧中含有数据部分，但是如果数据部分中�
 
 ### 媒体接入控制 - 静态划分信道
 
-频分复用 FDM
+**频分复用 FDM**
 
 ![image-20261120151908501](/images/computer-networks/image-20261120151908501.png)
 
-时分复用 TDM
+**时分复用 TDM**
 
 ![image-20261120152032184](/images/computer-networks/image-20261120152032184.png)
 
-波分复用 WDM
+**波分复用 WDM**
 
 ![image-20261120152334676](/images/computer-networks/image-20261120152334676.png)
+
+**码分复用 CDM**
+
+![image-20261206200147887](/images/computer-networks/image-20261206200147887.png)
+
+![image-20261206200345967](/images/computer-networks/image-20261206200345967.png)
+
+![image-20261206200957087](/images/computer-networks/image-20261206200957087.png)
+
+![image-20261206195814636](/images/computer-networks/image-20261206195814636.png)
+
+![image-20261206201556230](/images/computer-networks/image-20261206201556230.png)
+
+这题注意拆分即可
+
+![image-20261206202311758](/images/computer-networks/image-20261206202311758.png)
+
+### 媒体接入控制 - 动态接入控制
+
+#### **随机接入** 
+
+##### 总线局域网使用的协议：CSMA/CD
+
+![image-20261206203235544](/images/computer-networks/image-20261206203235544.png)
+
+最小帧长，确保能够识别到碰撞信号并触发重发，否则还没检测到碰撞就结束了发送，因为检测碰撞是在发送帧的时候进行检测的。
+
+争用期：最远的两个端点之间的往返传播时间 2τ
+
+最小帧长：2τ ×发送速率
+
+![image-20261206204212981](/images/computer-networks/image-20261206204212981.png)
+
+当然帧也不能太长
+
+![image-20261206204619465](/images/computer-networks/image-20261206204619465.png)
+
+退避时间的计算
+
+![image-20261206205032317](/images/computer-networks/image-20261206205032317.png)
+
+信道利用率
+
+![image-20261206205524334](/images/computer-networks/image-20261206205524334.png)
+
+帧发送流程
+
+为什么要发送干扰信号？发送干扰信号就像是发生交通事故后**按下警报器**，提醒其他准备发送帧的站点不要发送
+
+![image-20261212162215697](/images/computer-networks/image-20261212162215697.png)
+
+帧接收流程
+
+![image-20261212163012860](/images/computer-networks/image-20261212163012860.png)
+
+CSMA/CD 适用于有线传输，CSMA/CA 适用于无线传输
+
+小题目
+
+![image-20261212170919680](/images/computer-networks/image-20261212170919680.png)
+
+小结
+
+![image-20261212172401363](/images/computer-networks/image-20261212172401363.png)
+
+##### 无线局域网使用的协议
+
+如果要在无线网卡上实现 CD，对硬件要求非常高。
+
+<img src="/images/computer-networks/image-20261212174322143.png" alt="image-20261212174322143" style="zoom:50%;" />
