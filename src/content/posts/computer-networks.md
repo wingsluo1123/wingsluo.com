@@ -341,3 +341,53 @@ CSMA/CD 适用于有线传输，CSMA/CA 适用于无线传输
 如果要在无线网卡上实现 CD，对硬件要求非常高。
 
 <img src="/images/computer-networks/image-20261212174322143.png" alt="image-20261212174322143" style="zoom:50%;" />
+
+![image-20261212194136874](/images/computer-networks/image-20261212194136874.png)
+
+总的来说，等待一个DIFS是为了让高优先级帧先发送。
+
+等待一个SIFS是为了等待 目的站由接收方转变成发送方（同时等待源站由发送方变成接收方）
+
+**退避算法**
+
+![image-20261212194727948](/images/computer-networks/image-20261212194727948.png)
+
+**退避算法流程超绝演示**
+
+![image-20261212195401190](/images/computer-networks/image-20261212195401190.png)
+
+**信道预约**
+
+![image-20261212200700935](/images/computer-networks/image-20261212200700935.png)
+
+**虚拟载波监听**
+
+![image-20261212201633828](/images/computer-networks/image-20261212201633828.png)
+
+来点小题目
+
+![image-20261212202120886](/images/computer-networks/image-20261212202120886.png)
+
+小结
+
+![image-20261212202720869](/images/computer-networks/image-20261212202720869.png)
+
+### MAC 地址
+
+![image-20261212203413228](/images/computer-networks/image-20261212203413228.png)
+
+为什么需要MAC地址？
+
+![image-20261212203743536](/images/computer-networks/image-20261212203743536.png)
+
+MAC地址一般是存储在电可擦可可编程只读存储器中。
+
+MAC地址虽然叫做物理地址，但是并不属于物理层
+
+**MAC地址格式 单播和多播**
+
+![image-20261214142951656](/images/computer-networks/image-20261214142951656.png)
+
+**MAC地址发送顺序**
+
+![image-20261214150742081](/images/computer-networks/image-20261214150742081.png)
