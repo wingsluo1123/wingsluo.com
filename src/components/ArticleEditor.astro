@@ -1,0 +1,179 @@
+---
+import IconEdit from "@/assets/icons/IconEdit.svg";
+const { id } = Astro.props;
+---
+
+<article-editor data-id={id} data-pagefind-ignore>
+  <button
+    type="button"
+    aria-haspopup="dialog"
+    class="text-accent flex items-center gap-1 text-sm hover:underline"
+    ><IconEdit class="size-4" />编辑文章</button
+  >
+  <dialog
+    aria-label="编辑文章"
+    class="bg-background text-foreground m-auto h-[90dvh] w-[min(64rem,96vw)] rounded-xl shadow-xl backdrop:bg-black/50"
+  >
+    <div class="flex h-full flex-col">
+      <div class="border-border flex items-center justify-between border-b p-4">
+        <strong class="truncate">编辑正文 · Markdown</strong>
+        <button type="button" data-close>返回阅读</button>
+      </div>
+      <div data-editor class="min-h-0 flex-1"></div>
+      <form
+        class="border-border flex flex-wrap items-center gap-3 border-t p-4 text-sm"
+      >
+        <p role="status" class="text-muted-foreground w-full"></p>
+        <button type="button" data-export disabled>导出 Markdown</button>
+        <button
+          type="submit"
+          disabled
+          class="bg-accent text-accent-foreground ms-auto rounded-md px-4 py-2 disabled:opacity-50"
+          >保存并发布</button
+        >
+      </form>
+    </div>
+  </dialog>
+</article-editor>
+<style>
+  :global(html:has(article-editor dialog[open])) {
+    overflow: hidden;
+  }
+  button:enabled {
+    cursor: pointer;
+  }
+</style>
+<script>
+  import type { EditorView } from "@codemirror/view";
+  class ArticleEditor extends HTMLElement {
+    connectedCallback() {
+      const dialog = this.querySelector("dialog")!;
+      const form = this.querySelector("form")!;
+      const status = form.querySelector("p")!;
+      const save = form.querySelector<HTMLButtonElement>("[type=submit]")!;
+      const download = form.querySelector<HTMLButtonElement>("[data-export]")!;
+      const mount = dialog.querySelector<HTMLElement>("[data-editor]")!;
+      let editor: EditorView | undefined;
+      let source: { path: string; header: string; body: string };
+      let dirty = false;
+      let busy = false;
+      const warn = (event: BeforeUnloadEvent) => {
+        if (dirty) event.preventDefault();
+      };
+      const close = () => {
+        if (busy || (dirty && !confirm("放弃未保存的修改？"))) return;
+        dialog.close();
+        editor?.destroy();
+        editor = undefined;
+        dirty = false;
+        window.removeEventListener("beforeunload", warn);
+      };
+      dialog.oncancel = e => {
+        e.preventDefault();
+        close();
+      };
+      dialog.querySelector<HTMLButtonElement>("[data-close]")!.onclick = close;
+      this.querySelector("button")!.onclick = async () => {
+        dialog.showModal();
+        save.hidden = true;
+        download.disabled = save.disabled = true;
+        status.textContent = "正在加载正文…";
+        try {
+          const [module, response, canPublish] = await Promise.all([
+            import("@/scripts/markdown-editor"),
+            fetch(`/edit-source/${this.dataset.id}.json`, {
+              cache: "no-store",
+            }),
+            fetch("/_access/edit", {
+              cache: "no-store",
+              redirect: "error",
+              signal: AbortSignal.timeout(5000),
+            })
+              .then(r => r.status === 204)
+              .catch(() => false),
+          ]);
+          if (!response.ok || response.redirected) throw new Error();
+          const data = await response.json();
+          if (!dialog.open || editor) return;
+          source = data;
+          save.hidden = !canPublish;
+          const offline = "发布服务暂不可用，请导出 Markdown 保存修改。";
+          editor = module.createEditor(mount, source.body, () => {
+            dirty = editor!.state.doc.toString() !== source.body;
+            if (!canPublish) return;
+            save.disabled = !dirty;
+            status.textContent = dirty
+              ? "尚未保存，发布后需等待网站构建完成。"
+              : "正文未修改";
+          });
+          window.addEventListener("beforeunload", warn);
+          download.disabled = false;
+          status.textContent = canPublish
+            ? "只编辑正文，保留文章信息。"
+            : offline;
+          editor.focus();
+        } catch {
+          status.textContent = "无法加载正文，请刷新页面并确认登录状态。";
+        }
+      };
+      download.onclick = () => {
+        const link = document.createElement("a");
+        link.download = source.path.split("/").pop()!;
+        link.href = URL.createObjectURL(
+          new Blob([source.header, editor!.state.doc.toString()], {
+            type: "text/markdown",
+          })
+        );
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      };
+      form.onsubmit = async e => {
+        e.preventDefault();
+        if (!dirty || busy || !editor) return;
+        const body = editor.state.doc.toString();
+        if (!body.trim()) {
+          status.textContent = "正文不能为空。";
+          return;
+        }
+        busy = true;
+        mount.inert = save.disabled = true;
+        status.textContent = "正在提交…";
+        try {
+          const result = await fetch("/_access/edit", {
+            method: "POST",
+            redirect: "error",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              id: this.dataset.id,
+              original: source.body,
+              body,
+            }),
+          });
+          if (result.status === 204) {
+            source.body = body;
+            dirty = false;
+            status.textContent = "已提交。自动部署完成后，刷新阅读页查看更新。";
+          } else {
+            const messages: Record<number, string> = {
+              401: "阅读登录已过期，请先导出备份再重新登录。",
+              403: "没有发布权限，请重新登录。",
+              409: "文章版本已变化，请先导出备份再刷新核对。",
+              429: "尝试次数过多，请稍后重试。",
+              413: "正文过长，请导出备份。",
+            };
+            status.textContent =
+              messages[result.status] ??
+              "发布服务不可用，请导出 Markdown 备份。";
+          }
+        } catch {
+          status.textContent = "未确认提交结果，请先导出备份并检查网络。";
+        } finally {
+          busy = mount.inert = false;
+          save.disabled = !dirty;
+        }
+      };
+    }
+  }
+  if (!customElements.get("article-editor"))
+    customElements.define("article-editor", ArticleEditor);
+</script>

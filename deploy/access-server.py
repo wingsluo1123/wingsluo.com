@@ -15,6 +15,8 @@ import secrets
 import threading
 import time
 from urllib.parse import parse_qs, quote, unquote, urlsplit
+from urllib.request import Request, urlopen
+from urllib.error import HTTPError
 
 
 ORIGIN = os.environ.get('BLOG_ORIGIN', 'https://wingsluo.com')
@@ -29,6 +31,28 @@ SALT = bytes.fromhex(CONFIG['salt'])
 SITE = Path(os.environ.get('BLOG_SITE_ROOT', '/var/www/wingsluo-live/current'))
 ATTEMPTS = OrderedDict()
 LOCK = threading.Lock()
+TOKEN_FILE = Path('/etc/wingsluo-access/github-token')
+BRANCH = 'feat/astropaper-blog'
+
+
+def publish(source, original, body, token):
+    path = source['path']
+    if not re.fullmatch(r'src/content/posts/(?:[\w-]+/)*[\w-]+\.md', path):
+        return 400
+    url = 'https://api.github.com/repos/wingsluo1123/wingsluo.com/contents/' + quote(path)
+    headers = {'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json',
+               'User-Agent': 'wingsluo-editor'}
+    with urlopen(Request(url + '?ref=' + quote(BRANCH, safe=''), headers=headers), timeout=12) as response:
+        current = json.load(response)
+    raw = base64.b64decode(current['content']).decode('utf8').replace('\r\n', '\n')
+    if raw != source['header'] + original:
+        return 409
+    payload = json.dumps({
+        'branch': BRANCH, 'sha': current['sha'], 'message': 'Update ' + path,
+        'content': base64.b64encode((source['header'] + body).encode()).decode(),
+    }).encode()
+    with urlopen(Request(url, data=payload, headers=headers, method='PUT'), timeout=15) as response:
+        return 204 if response.status == 200 else 502
 
 
 def safe_next(value):
@@ -106,6 +130,10 @@ class AccessHandler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         url = urlsplit(self.path)
+        if url.path == '/_access/edit':
+            if not valid_cookie(self.headers.get('Cookie')):
+                return self.respond(401)
+            return self.respond(204 if TOKEN_FILE.is_file() else 503)
         if url.path == '/check':
             requested_path = urlsplit(self.headers.get('X-Forwarded-Uri', '/')).path
             public_assets = json.loads((SITE / '_access/assets.json').read_text())
@@ -128,9 +156,39 @@ class AccessHandler(BaseHTTPRequestHandler):
     def do_HEAD(self):
         self.do_GET()
 
+    def edit(self):
+        if not valid_cookie(self.headers.get('Cookie')):
+            return 401
+        if not TOKEN_FILE.is_file():
+            return 503
+        if self.headers.get_content_type() != 'application/json':
+            return 415
+        try:
+            length = int(self.headers.get('Content-Length', '0'))
+            if not 0 < length <= 2_000_000:
+                return 413
+            data = json.loads(self.rfile.read(length).decode())
+            if not isinstance(data, dict) or not all(isinstance(data.get(k), str)
+                    for k in ('id', 'body', 'original')):
+                return 400
+            if not re.fullmatch(r'[\w-]+(?:/[\w-]+)*', data['id']) or not data['body'].strip():
+                return 400
+            source_file = SITE / 'edit-source' / (data['id'] + '.json')
+            if not source_file.is_file():
+                return 404
+            source = json.loads(source_file.read_text(encoding='utf8'))
+            return publish(source, data['original'], data['body'], TOKEN_FILE.read_text().strip())
+        except HTTPError as error:
+            return 409 if error.code in (409, 422) else 502
+        except (OSError, KeyError, ValueError, RecursionError):
+            return 502
+
     def do_POST(self):
         if self.headers.get('Origin') != ORIGIN:
             self.respond(403)
+            return
+        if self.path == '/_access/edit':
+            self.respond(self.edit())
             return
         if self.path == '/_access/logout':
             self.respond(303, headers={

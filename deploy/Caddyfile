@@ -7,7 +7,7 @@
     header Referrer-Policy "strict-origin-when-cross-origin"
 
     route {
-        @access path /_access/login /_access/logout
+        @access path /_access/login /_access/logout /_access/edit
         handle @access {
             reverse_proxy 127.0.0.1:4323 {
                 header_up X-Blog-Client {http.request.remote.host}
