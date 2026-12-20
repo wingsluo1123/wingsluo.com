@@ -33,26 +33,73 @@ ATTEMPTS = OrderedDict()
 LOCK = threading.Lock()
 TOKEN_FILE = Path('/etc/wingsluo-access/github-token')
 BRANCH = 'feat/astropaper-blog'
+REPO = 'https://api.github.com/repos/wingsluo1123/wingsluo.com'
+PUBLISH_LOCK = threading.Lock()
 
 
-def publish(source, original, body, token):
+def image_files(path, body, images):
+    if not isinstance(images, dict) or len(images) > 8:
+        raise ValueError('Invalid image list')
+    folder = 'images/' + path[len('src/content/posts/'):-3] + '/'
+    files = {}
+    size = 0
+    for name, encoded in images.items():
+        if not isinstance(encoded, str) or not re.fullmatch(r'[0-9a-f]{64}\.(webp|png)', name):
+            raise ValueError('Invalid image')
+        size += len(encoded)
+        if size > 8 * 1024 * 1024:
+            raise OverflowError
+        if hashlib.sha256(encoded.encode()).hexdigest() != name.split('.')[0]:
+            raise ValueError('Image checksum mismatch')
+        raw = base64.b64decode(encoded, validate=True)
+        if name.endswith('.webp'):
+            valid = raw[:4] == b'RIFF' and raw[8:12] == b'WEBP' and int.from_bytes(raw[4:8], 'little') == len(raw)-8
+        else:
+            valid = raw.startswith(b'\x89PNG\r\n\x1a\n') and raw[12:16] == b'IHDR'
+        if not valid or '/' + folder + name not in body:
+            raise ValueError('Invalid or unreferenced image')
+        files['public/' + folder + name] = encoded
+    return files
+
+
+def publish(source, original, body, token, images):
     path = source['path']
     if not re.fullmatch(r'src/content/posts/(?:[\w-]+/)*[\w-]+\.md', path):
         return 400
-    url = 'https://api.github.com/repos/wingsluo1123/wingsluo.com/contents/' + quote(path)
+    files = image_files(path, body, images)
     headers = {'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json',
                'User-Agent': 'wingsluo-editor'}
-    with urlopen(Request(url + '?ref=' + quote(BRANCH, safe=''), headers=headers), timeout=12) as response:
-        current = json.load(response)
+
+    def github(endpoint, payload=None, method=None):
+        data = None if payload is None else json.dumps(payload).encode()
+        request = Request(REPO + endpoint, data=data, headers=headers, method=method)
+        with urlopen(request, timeout=30) as response:
+            return json.load(response)
+
+    # Read the article at exactly the revision used as parent for the new tree.
+    head = github('/git/ref/heads/' + BRANCH)['object']['sha'] if files else None
+    endpoint = '/contents/' + quote(path)
+    current = github(endpoint + '?ref=' + quote(head or BRANCH, safe=''))
     raw = base64.b64decode(current['content']).decode('utf8').replace('\r\n', '\n')
     if raw != source['header'] + original:
         return 409
-    payload = json.dumps({
-        'branch': BRANCH, 'sha': current['sha'], 'message': 'Update ' + path,
-        'content': base64.b64encode((source['header'] + body).encode()).decode(),
-    }).encode()
-    with urlopen(Request(url, data=payload, headers=headers, method='PUT'), timeout=15) as response:
-        return 204 if response.status == 200 else 502
+    text = source['header'] + body
+    if not files:
+        github(endpoint, {'branch': BRANCH, 'sha': current['sha'], 'message': 'Update ' + path,
+                          'content': base64.b64encode(text.encode()).decode()}, 'PUT')
+        return 204
+
+    base = github('/git/commits/' + head)['tree']['sha']
+    entries = [{'path': path, 'mode': '100644', 'type': 'blob', 'content': text}]
+    for target, content in files.items():
+        blob = github('/git/blobs', {'content': content, 'encoding': 'base64'})
+        entries.append({'path': target, 'mode': '100644', 'type': 'blob', 'sha': blob['sha']})
+    tree = github('/git/trees', {'base_tree': base, 'tree': entries})
+    commit = github('/git/commits', {'message': 'Update ' + path + ' with images',
+                                     'tree': tree['sha'], 'parents': [head]})
+    # Only this final fast-forward makes the article and its images visible.
+    github('/git/refs/heads/' + BRANCH, {'sha': commit['sha'], 'force': False}, 'PATCH')
+    return 204
 
 
 def safe_next(value):
@@ -163,11 +210,13 @@ class AccessHandler(BaseHTTPRequestHandler):
             return 503
         if self.headers.get_content_type() != 'application/json':
             return 415
+        if not PUBLISH_LOCK.acquire(blocking=False):
+            return 429
         try:
             length = int(self.headers.get('Content-Length', '0'))
-            if not 0 < length <= 2_000_000:
+            if not 0 < length <= 10 * 1024 * 1024:
                 return 413
-            data = json.loads(self.rfile.read(length).decode())
+            data = json.loads(self.rfile.read(length))
             if not isinstance(data, dict) or not all(isinstance(data.get(k), str)
                     for k in ('id', 'body', 'original')):
                 return 400
@@ -177,11 +226,20 @@ class AccessHandler(BaseHTTPRequestHandler):
             if not source_file.is_file():
                 return 404
             source = json.loads(source_file.read_text(encoding='utf8'))
-            return publish(source, data['original'], data['body'], TOKEN_FILE.read_text().strip())
+            if len(data['body'].encode()) > 900_000 or len(data['original'].encode()) > 900_000:
+                return 413
+            return publish(source, data['original'], data['body'], TOKEN_FILE.read_text().strip(),
+                           data.get('images', {}))
         except HTTPError as error:
             return 409 if error.code in (409, 422) else 502
-        except (OSError, KeyError, ValueError, RecursionError):
+        except OverflowError:
+            return 413
+        except (ValueError, RecursionError):
+            return 400
+        except (OSError, KeyError):
             return 502
+        finally:
+            PUBLISH_LOCK.release()
 
     def do_POST(self):
         if self.headers.get('Origin') != ORIGIN:

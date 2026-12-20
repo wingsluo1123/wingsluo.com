@@ -4,176 +4,208 @@ const { id } = Astro.props;
 ---
 
 <article-editor data-id={id} data-pagefind-ignore>
-  <button
-    type="button"
-    aria-haspopup="dialog"
-    class="text-accent flex items-center gap-1 text-sm hover:underline"
-    ><IconEdit class="size-4" />编辑文章</button
-  >
-  <dialog
-    aria-label="编辑文章"
-    class="bg-background text-foreground m-auto h-[90dvh] w-[min(64rem,96vw)] rounded-xl shadow-xl backdrop:bg-black/50"
-  >
-    <div class="flex h-full flex-col">
-      <div class="border-border flex items-center justify-between border-b p-4">
-        <strong class="truncate">编辑正文 · Markdown</strong>
-        <button type="button" data-close>返回阅读</button>
-      </div>
-      <div data-editor class="min-h-0 flex-1"></div>
-      <form
-        class="border-border flex flex-wrap items-center gap-3 border-t p-4 text-sm"
+  <div hidden data-document class="app-prose max-w-app w-full"></div>
+  <input type="file" hidden multiple accept="image/*" aria-label="本机图片" />
+  <div class="tools">
+    <button data-photo hidden title="选择本机图片" aria-label="选择本机图片">
+      <svg viewBox="0 0 24 24"
+        ><rect x="3" y="4" width="18" height="16" rx="3"></rect><circle
+          cx="9"
+          cy="10"
+          r="2"></circle><path d="m4 18 5-5 3 3 4-5 5 6"></path></svg
       >
-        <p role="status" class="text-muted-foreground w-full"></p>
-        <button type="button" data-export disabled>导出 Markdown</button>
-        <button
-          type="submit"
-          disabled
-          class="bg-accent text-accent-foreground ms-auto rounded-md px-4 py-2 disabled:opacity-50"
-          >保存并发布</button
-        >
-      </form>
-    </div>
-  </dialog>
+    </button>
+    <button
+      data-toggle
+      title="编辑文章"
+      aria-label="编辑文章"
+      aria-pressed="false"
+    >
+      <IconEdit />
+      <svg viewBox="0 0 24 24"
+        ><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"
+        ></path></svg
+      >
+    </button>
+  </div>
+  <div class="bar" hidden role="group" aria-label="编辑工具">
+    <button data-undo aria-label="撤销" title="撤销"
+      ><svg viewBox="0 0 24 24"
+        ><path d="M9 4 3 10l6 6M3 10h11a6 6 0 0 1 6 6v3"></path></svg
+      ></button
+    >
+    <button data-bold title="加粗" aria-label="加粗"><b>B</b></button>
+    <button data-heading title="二级标题" aria-label="二级标题">H₂</button>
+    <button data-export title="导出 Markdown" aria-label="导出 Markdown"
+      ><svg viewBox="0 0 24 24"
+        ><path d="M12 3v13m-5-5 5 5 5-5M4 16v4h16v-4"></path></svg
+      ></button
+    >
+    <button data-save disabled>保存并发布</button>
+  </div>
+  <p role="status" aria-live="polite"></p>
 </article-editor>
-<style>
-  :global(html:has(article-editor dialog[open])) {
-    overflow: hidden;
-  }
-  button:enabled {
-    cursor: pointer;
-  }
-</style>
 <script>
-  import type { EditorView } from "@codemirror/view";
-  class ArticleEditor extends HTMLElement {
-    connectedCallback() {
-      const dialog = this.querySelector("dialog")!;
-      const form = this.querySelector("form")!;
-      const status = form.querySelector("p")!;
-      const save = form.querySelector<HTMLButtonElement>("[type=submit]")!;
-      const download = form.querySelector<HTMLButtonElement>("[data-export]")!;
-      const mount = dialog.querySelector<HTMLElement>("[data-editor]")!;
-      let editor: EditorView | undefined;
-      let source: { path: string; header: string; body: string };
-      let dirty = false;
-      let busy = false;
-      const warn = (event: BeforeUnloadEvent) => {
-        if (dirty) event.preventDefault();
-      };
-      const close = () => {
-        if (busy || (dirty && !confirm("放弃未保存的修改？"))) return;
-        dialog.close();
-        editor?.destroy();
-        editor = undefined;
-        dirty = false;
-        window.removeEventListener("beforeunload", warn);
-      };
-      dialog.oncancel = e => {
-        e.preventDefault();
-        close();
-      };
-      dialog.querySelector<HTMLButtonElement>("[data-close]")!.onclick = close;
-      this.querySelector("button")!.onclick = async () => {
-        dialog.showModal();
-        save.hidden = true;
-        download.disabled = save.disabled = true;
-        status.textContent = "正在加载正文…";
-        try {
-          const [module, response, canPublish] = await Promise.all([
-            import("@/scripts/markdown-editor"),
-            fetch(`/edit-source/${this.dataset.id}.json`, {
-              cache: "no-store",
-            }),
-            fetch("/_access/edit", {
-              cache: "no-store",
-              redirect: "error",
-              signal: AbortSignal.timeout(5000),
-            })
-              .then(r => r.status === 204)
-              .catch(() => false),
-          ]);
-          if (!response.ok || response.redirected) throw new Error();
-          const data = await response.json();
-          if (!dialog.open || editor) return;
-          source = data;
-          save.hidden = !canPublish;
-          const offline = "发布服务暂不可用，请导出 Markdown 保存修改。";
-          editor = module.createEditor(mount, source.body, () => {
-            dirty = editor!.state.doc.toString() !== source.body;
-            if (!canPublish) return;
-            save.disabled = !dirty;
-            status.textContent = dirty
-              ? "尚未保存，发布后需等待网站构建完成。"
-              : "正文未修改";
-          });
-          window.addEventListener("beforeunload", warn);
-          download.disabled = false;
-          status.textContent = canPublish
-            ? "只编辑正文，保留文章信息。"
-            : offline;
-          editor.focus();
-        } catch {
-          status.textContent = "无法加载正文，请刷新页面并确认登录状态。";
+  import { initArticleEditor } from "@/scripts/article-tools";
+  if (!customElements.get("article-editor"))
+    customElements.define(
+      "article-editor",
+      class extends HTMLElement {
+        cleanup?: () => void;
+        connectedCallback() {
+          this.cleanup = initArticleEditor(this);
         }
-      };
-      download.onclick = () => {
-        const link = document.createElement("a");
-        link.download = source.path.split("/").pop()!;
-        link.href = URL.createObjectURL(
-          new Blob([source.header, editor!.state.doc.toString()], {
-            type: "text/markdown",
-          })
-        );
-        link.click();
-        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-      };
-      form.onsubmit = async e => {
-        e.preventDefault();
-        if (!dirty || busy || !editor) return;
-        const body = editor.state.doc.toString();
-        if (!body.trim()) {
-          status.textContent = "正文不能为空。";
-          return;
+        disconnectedCallback() {
+          this.cleanup?.();
         }
-        busy = true;
-        mount.inert = save.disabled = true;
-        status.textContent = "正在提交…";
-        try {
-          const result = await fetch("/_access/edit", {
-            method: "POST",
-            redirect: "error",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              id: this.dataset.id,
-              original: source.body,
-              body,
-            }),
-          });
-          if (result.status === 204) {
-            source.body = body;
-            dirty = false;
-            status.textContent = "已提交。自动部署完成后，刷新阅读页查看更新。";
-          } else {
-            const messages: Record<number, string> = {
-              401: "阅读登录已过期，请先导出备份再重新登录。",
-              403: "没有发布权限，请重新登录。",
-              409: "文章版本已变化，请先导出备份再刷新核对。",
-              429: "尝试次数过多，请稍后重试。",
-              413: "正文过长，请导出备份。",
-            };
-            status.textContent =
-              messages[result.status] ??
-              "发布服务不可用，请导出 Markdown 备份。";
-          }
-        } catch {
-          status.textContent = "未确认提交结果，请先导出备份并检查网络。";
-        } finally {
-          busy = mount.inert = false;
-          save.disabled = !dirty;
-        }
-      };
+      }
+    );
+</script>
+<style>
+  article-editor {
+    display: block;
+    --bottom: calc(
+      var(--keyboard, 0px) + max(1rem, env(safe-area-inset-bottom))
+    );
+  }
+  .tools,
+  .bar,
+  p {
+    position: fixed;
+    z-index: 55;
+  }
+  .tools {
+    right: 1.25rem;
+    bottom: calc(var(--bottom) + 5.5rem);
+    display: grid;
+    gap: 0.75rem;
+  }
+  button {
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    color: var(--foreground);
+    touch-action: manipulation;
+  }
+  [hidden] {
+    display: none !important;
+  }
+  button:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+  button:enabled:hover,
+  button:focus-visible {
+    color: var(--accent);
+    background: var(--muted);
+  }
+  .tools button,
+  .bar,
+  p {
+    background: var(--background);
+    box-shadow: 0 4px 18px #0002;
+    border: 1px solid var(--border);
+  }
+  .tools button {
+    width: 3rem;
+    height: 3rem;
+  }
+  .tools [data-photo],
+  .bar [data-save] {
+    color: var(--accent-foreground);
+    background: var(--accent);
+  }
+  .tools [data-photo]:hover,
+  .bar [data-save]:enabled:hover {
+    filter: brightness(1.1);
+  }
+  button :global(svg) {
+    width: 1.4rem;
+    height: 1.4rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  [aria-pressed="false"] :global(svg:last-child),
+  [aria-pressed="true"] :global(svg:first-child) {
+    display: none;
+  }
+  .bar,
+  p {
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.875rem;
+    bottom: var(--bottom);
+    width: max-content;
+    max-width: calc(100vw - 1rem);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    padding: 0.25rem;
+    border-radius: 2rem;
+  }
+  .bar [data-save] {
+    width: auto;
+    padding-inline: 1rem;
+    border-radius: 2rem;
+    margin-left: 0.25rem;
+  }
+  p {
+    border-radius: 0.75rem;
+    padding: 0.5rem 0.85rem;
+    bottom: calc(var(--bottom) + 4rem);
+    pointer-events: none;
+    max-width: min(30rem, calc(100vw - 8rem));
+  }
+  p:empty {
+    display: none;
+  }
+  [data-document] :global(.tiptap) {
+    outline: none;
+    overflow-wrap: anywhere;
+    min-height: 10rem;
+    caret-color: var(--accent);
+    padding-bottom: 8rem;
+  }
+  [data-document] :global(.tiptap > :first-child) {
+    margin-top: 0;
+  }
+  [data-document] :global(.tiptap img[src]) {
+    display: inline-block;
+    vertical-align: middle;
+    margin-block: 0;
+    max-width: 100%;
+    height: auto;
+  }
+  [data-document] :global(img.ProseMirror-separator) {
+    display: inline !important;
+    margin: 0 !important;
+    border: 0;
+  }
+  [data-document] :global(.ProseMirror-selectednode) {
+    outline: 2px solid var(--accent);
+  }
+  [data-document] :global(pre) {
+    background: var(--muted);
+    color: var(--foreground);
+  }
+  [data-document] :global(table) {
+    table-layout: fixed;
+  }
+  :global(main:has(article-editor[data-active]) :is(.toc-side, .post-fab)) {
+    display: none;
+  }
+  @media (max-height: 500px), (max-width: 640px) {
+    article-editor[data-editing] .tools {
+      bottom: calc(var(--bottom) + 4.1rem);
+      right: 0.6rem;
+      gap: 0.45rem;
     }
   }
-  if (!customElements.get("article-editor"))
-    customElements.define("article-editor", ArticleEditor);
-</script>
+</style>

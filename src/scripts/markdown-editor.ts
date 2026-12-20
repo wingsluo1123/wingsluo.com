@@ -1,36 +1,240 @@
-import { minimalSetup } from "codemirror";
-import { markdown } from "@codemirror/lang-markdown";
-import { EditorView } from "@codemirror/view";
+import { Editor, type JSONContent } from "@tiptap/core";
+import StarterKit from "@tiptap/starter-kit";
+import ImageExtension from "@tiptap/extension-image";
+import { TableKit } from "@tiptap/extension-table";
+import { Markdown } from "@tiptap/markdown";
+import type { Node } from "@tiptap/pm/model";
+import { closeHistory } from "@tiptap/pm/history";
+import { marked } from "marked";
+
+// Keep the exact syntax of untouched blocks (including Typora HTML and downloads).
+function loadBlocks(editor: Editor, body: string) {
+  const markdown = editor.markdown!;
+  const blocks: JSONContent[] = [];
+  const originals: string[] = [];
+  const separators: string[] = [""];
+  for (const token of marked.lexer(body)) {
+    const text = token.raw.replace(/\n+$/, "");
+    if (!text.trim()) {
+      separators[blocks.length] += token.raw;
+      continue;
+    }
+    const nodes = markdown.parse(text).content ?? [];
+    if (nodes.length !== 1)
+      throw new Error("文章包含暂不支持的格式，未修改原文。");
+    // Tiptap parses a standalone image as a block even with inline images enabled.
+    blocks.push(
+      nodes[0].type === "image"
+        ? { type: "paragraph", content: nodes }
+        : nodes[0]
+    );
+    originals.push(text);
+    separators.push(token.raw.slice(text.length));
+  }
+  if (!blocks.length) throw new Error("正文为空。");
+  editor
+    .chain()
+    .setMeta("addToHistory", false)
+    .setContent(
+      { type: "doc", content: blocks },
+      { emitUpdate: false, errorOnInvalidContent: true }
+    )
+    .run();
+  const index = new WeakMap<Node, number>();
+  editor.state.doc.forEach((node, _, i) => index.set(node, i));
+  const initial = editor.state.doc;
+  return () => {
+    const doc = editor.state.doc;
+    if (doc.eq(initial)) return body;
+    let output = separators[0];
+    doc.forEach((node, _, i) => {
+      const key = index.get(node);
+      if (i) {
+        const prev = index.get(doc.child(i - 1));
+        output +=
+          prev !== undefined && key === prev + 1 ? separators[key] : "\n\n";
+      }
+      output +=
+        key !== undefined
+          ? originals[key]
+          : markdown.serialize({ type: "doc", content: [node.toJSON()] });
+    });
+    return output + (separators.at(-1) || "\n");
+  };
+}
+
+const limit = 6 * 1024 * 1024;
+async function preparePhoto(file: File) {
+  // The login page's image policy permits data URLs, but not blob URLs.
+  const photo = new Image();
+  try {
+    photo.src = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(file);
+    });
+    await photo.decode();
+    const scale = Math.min(
+      1,
+      2560 / Math.max(photo.naturalWidth, photo.naturalHeight)
+    );
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(photo.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(photo.naturalHeight * scale));
+    const ctx = canvas.getContext("2d")!;
+    ctx.drawImage(photo, 0, 0, canvas.width, canvas.height);
+    const data = canvas.toDataURL("image/webp", 0.92);
+    canvas.width = 0;
+    const match = /^data:image\/(webp|png);base64,(.+)$/.exec(data);
+    if (!match || match[2].length > (limit * 4) / 3)
+      throw new Error("图片过大，请缩小后再试。");
+    const hash = await crypto.subtle.digest(
+      "SHA-256",
+      new TextEncoder().encode(match[2])
+    );
+    const id = Array.from(new Uint8Array(hash), b =>
+      b.toString(16).padStart(2, "0")
+    ).join("");
+    return { name: id + "." + match[1], data };
+  } finally {
+    photo.removeAttribute("src");
+  }
+}
 
 export function createEditor(
-  parent: HTMLElement,
-  doc: string,
-  changed: () => void
+  mount: HTMLElement,
+  body: string,
+  folder: string,
+  changed: () => void,
+  addFiles: (files: File[], pos: number) => void
 ) {
-  return new EditorView({
-    parent,
-    doc,
+  const photos = new Map<string, string>();
+  const published = new Set<string>();
+  const editor = new Editor({
+    element: mount,
     extensions: [
-      minimalSetup,
-      markdown(),
-      EditorView.lineWrapping,
-      EditorView.contentAttributes.of({ "aria-label": "Markdown 正文" }),
-      EditorView.updateListener.of(update => {
-        if (update.docChanged) changed();
+      StarterKit.configure({
+        link: { openOnClick: false },
+        trailingNode: false,
       }),
-      EditorView.theme({
-        "&": { height: "100%", fontSize: "16px" },
-        ".cm-scroller": {
-          overflow: "auto",
-          lineHeight: "1.8",
-          fontFamily: "inherit",
+      Markdown,
+      TableKit,
+      ImageExtension.extend({
+        addAttributes() {
+          return {
+            ...this.parent?.(),
+            zoom: {
+              default: null,
+              parseHTML: el => el.style.zoom || null,
+              renderHTML: attrs =>
+                attrs.zoom ? { style: "zoom:" + attrs.zoom } : {},
+            },
+          };
         },
-        ".cm-content": { padding: "1rem", caretColor: "var(--accent)" },
-        ".cm-cursor": { borderLeftColor: "var(--accent)" },
-        "&.cm-focused .cm-selectionBackground, .cm-selectionBackground": {
-          backgroundColor: "var(--muted)",
+        renderHTML({ HTMLAttributes }) {
+          const src = HTMLAttributes.src;
+          return ["img", { ...HTMLAttributes, src: photos.get(src) ?? src }];
         },
-      }),
+      }).configure({ inline: true }),
     ],
+    editorProps: {
+      attributes: {
+        "aria-label": "文章正文",
+        role: "textbox",
+        "aria-multiline": "true",
+      },
+      handlePaste(view, event) {
+        const files = Array.from(event.clipboardData?.files ?? []).filter(f =>
+          f.type.startsWith("image/")
+        );
+        if (!files.length) return false;
+        addFiles(files, view.state.selection.from);
+        return true;
+      },
+      scrollMargin: { top: 20, right: 0, bottom: 110, left: 0 },
+      handleDrop(view, event, _, moved) {
+        if (moved || !event.dataTransfer?.files.length) return false;
+        const pos = view.posAtCoords({
+          left: event.clientX,
+          top: event.clientY,
+        })?.pos;
+        addFiles(
+          Array.from(event.dataTransfer.files),
+          pos ?? view.state.selection.from
+        );
+        return true;
+      },
+    },
+    onUpdate: changed,
   });
+  let serialize;
+  try {
+    serialize = loadBlocks(editor, body);
+  } catch (err) {
+    editor.destroy();
+    throw err;
+  }
+  const active = () => {
+    const refs = new Set<string>();
+    editor.state.doc.descendants(node => {
+      if (
+        node.type.name === "image" &&
+        photos.has(node.attrs.src) &&
+        !published.has(node.attrs.src)
+      )
+        refs.add(node.attrs.src);
+    });
+    return refs;
+  };
+  return {
+    editor,
+    serialize,
+    markPublished() {
+      for (const path of active()) published.add(path);
+    },
+    async insert(files: File[], pos: number) {
+      if (editor.state.doc.resolve(pos).parent.type.spec.code)
+        throw new Error("请在代码块外点击图片插入位置。");
+      if (files.length > 8) throw new Error("一次最多选择 8 张图片。");
+      const refs = active();
+      const nodes = [];
+      for (const file of files) {
+        const { name, data } = await preparePhoto(file);
+        const src = "/images/" + folder + "/" + name;
+        photos.set(src, data);
+        if (!published.has(src)) refs.add(src);
+        nodes.push({ type: "image", attrs: { src, alt: "配图" } });
+      }
+      if (
+        refs.size > 8 ||
+        [...refs].reduce(
+          (n, path) => n + photos.get(path)!.split(",")[1].length,
+          0
+        ) >
+          (limit * 4) / 3
+      )
+        throw new Error("每次发布最多 8 张新图片，处理后合计不超过 6 MB。");
+      if (editor.isDestroyed) return;
+      // An image selection is one undo step, even after rapid pastes.
+      editor.view.dispatch(closeHistory(editor.state.tr));
+      if (!editor.chain().insertContentAt(pos, nodes).scrollIntoView().run())
+        throw new Error("请点击正文后再插图。");
+      editor.view.dispatch(closeHistory(editor.state.tr));
+    },
+    images() {
+      return Object.fromEntries(
+        [...active()].map(path => [
+          path.split("/").pop()!,
+          photos.get(path)!.split(",")[1],
+        ])
+      );
+    },
+    exportText() {
+      let text = serialize();
+      for (const path of active())
+        text = text.replaceAll(path, photos.get(path)!);
+      return text;
+    },
+  };
 }

@@ -136,11 +136,6 @@ const ogImage = ogImageUrl
         |
       </span>
       <EditPost {hideEditPost} {post} class="max-sm:hidden" />
-      {
-        !hideEditPost && post.filePath?.endsWith(".md") && (
-          <ArticleEditor id={post.id} />
-        )
-      }
     </div>
 
     <div class="post-body mt-8">
@@ -155,6 +150,11 @@ const ogImage = ogImageUrl
       >
         <Content />
       </article>
+      {
+        !hideEditPost && post.filePath?.endsWith(".md") && (
+          <ArticleEditor id={post.id} />
+        )
+      }
     </div>
 
     <hr class="my-8 border-dashed" />
