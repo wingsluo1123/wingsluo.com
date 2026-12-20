@@ -12,6 +12,9 @@ import os
 import re
 from pathlib import Path
 import secrets
+import sqlite3
+from contextlib import closing
+from datetime import datetime, timedelta, timezone
 import threading
 import time
 from urllib.parse import parse_qs, quote, unquote, urlsplit
@@ -35,6 +38,7 @@ TOKEN_FILE = Path('/etc/wingsluo-access/github-token')
 BRANCH = 'feat/astropaper-blog'
 REPO = 'https://api.github.com/repos/wingsluo1123/wingsluo.com'
 PUBLISH_LOCK = threading.Lock()
+DRAFTS = Path(os.environ.get('BLOG_DRAFTS_DB', '/var/lib/wingsluo-access/drafts.sqlite'))
 
 
 def image_files(path, body, images):
@@ -79,14 +83,27 @@ def publish(source, original, body, token, images):
     # Read the article at exactly the revision used as parent for the new tree.
     head = github('/git/ref/heads/' + BRANCH)['object']['sha'] if files else None
     endpoint = '/contents/' + quote(path)
-    current = github(endpoint + '?ref=' + quote(head or BRANCH, safe=''))
-    raw = base64.b64decode(current['content']).decode('utf8').replace('\r\n', '\n')
-    if raw != source['header'] + original:
-        return 409
+    creating = original is None
+    message = ('Create ' if creating else 'Update ') + path
+    if not creating or files:
+        try:
+            current = github(endpoint + '?ref=' + quote(head or BRANCH, safe=''))
+        except HTTPError as error:
+            if not creating or error.code != 404:
+                raise
+        else:
+            if creating:
+                return 409
+            raw = base64.b64decode(current['content']).decode('utf8').replace('\r\n', '\n')
+            if raw != source['header'] + original:
+                return 409
     text = source['header'] + body
     if not files:
-        github(endpoint, {'branch': BRANCH, 'sha': current['sha'], 'message': 'Update ' + path,
-                          'content': base64.b64encode(text.encode()).decode()}, 'PUT')
+        payload = {'branch': BRANCH, 'message': message,
+                   'content': base64.b64encode(text.encode()).decode()}
+        if not creating:
+            payload['sha'] = current['sha']
+        github(endpoint, payload, 'PUT')
         return 204
 
     base = github('/git/commits/' + head)['tree']['sha']
@@ -95,11 +112,73 @@ def publish(source, original, body, token, images):
         blob = github('/git/blobs', {'content': content, 'encoding': 'base64'})
         entries.append({'path': target, 'mode': '100644', 'type': 'blob', 'sha': blob['sha']})
     tree = github('/git/trees', {'base_tree': base, 'tree': entries})
-    commit = github('/git/commits', {'message': 'Update ' + path + ' with images',
+    commit = github('/git/commits', {'message': message + ' with images',
                                      'tree': tree['sha'], 'parents': [head]})
     # Only this final fast-forward makes the article and its images visible.
     github('/git/refs/heads/' + BRANCH, {'sha': commit['sha'], 'force': False}, 'PATCH')
     return 204
+
+
+def new_header(title, tags, description):
+    labels = list(dict.fromkeys(t.strip() for t in re.split('[,，]', tags) if t.strip()))
+    if (not title or len(labels) > 15 or any(len(t) > 40 or not re.search(r'[^\W_]', t)
+            or re.search(r'[/\\?#%]', t) for t in labels)):
+        raise ValueError('Invalid title or tags')
+    date = datetime.now(timezone(timedelta(hours=8))).isoformat(timespec='seconds')
+    fields = {'title': title, 'description': description or title, 'tags': labels, 'draft': False}
+    lines = [key + ': ' + json.dumps(value, ensure_ascii=False) for key, value in fields.items()]
+    return '---\npubDatetime: ' + date + '\n' + '\n'.join(lines) + '\n---\n\n'
+
+
+def write_article(data):
+    # All mutations run under PUBLISH_LOCK. A stale tab cannot replace another device's draft.
+    action = data['action']
+    with closing(sqlite3.connect(DRAFTS)) as db, db:
+        db.execute('CREATE TABLE IF NOT EXISTS drafts (id TEXT PRIMARY KEY, version TEXT, '
+                   'title TEXT, updated INTEGER, content TEXT)')
+        if action == 'list':
+            rows = db.execute('SELECT id, version, title, updated FROM drafts ORDER BY updated DESC')
+            return {'drafts': [dict(zip(('id', 'version', 'title', 'updated'), row)) for row in rows]}
+        key = data.get('id')
+        if not isinstance(key, str) or not re.fullmatch(r'post-[0-9a-f]{16}', key):
+            return 400
+        row = db.execute('SELECT version FROM drafts WHERE id=?', (key,)).fetchone()
+        if action == 'load':
+            if not row:
+                return 404
+            content = db.execute('SELECT content FROM drafts WHERE id=?', (key,)).fetchone()[0]
+            return dict(json.loads(content), version=row[0])
+        if data.get('version') != (row[0] if row else None):
+            return 409
+        if action == 'delete':
+            db.execute('DELETE FROM drafts WHERE id=?', (key,))
+            return 204
+        if action not in ('draft', 'create'):
+            return 400
+        fields = ('title', 'tags', 'description', 'body')
+        if not all(isinstance(data.get(k), str) for k in fields):
+            return 400
+        title, tags, description, body = (data[k].strip() if k != 'body' else data[k] for k in fields)
+        if len(title) > 160 or len(tags) > 400 or len(description) > 500 or len(body.encode()) > 900_000:
+            return 413
+        images = data.get('images', {})
+        path = 'src/content/posts/' + key + '.md'
+        if action == 'draft':
+            image_files(path, body, images)
+            version = secrets.token_hex(12)
+            content = dict(title=title, tags=tags, description=description, body=body, images=images)
+            db.execute('INSERT OR REPLACE INTO drafts VALUES (?,?,?,?,?)',
+                       (key, version, title, int(time.time()*1000), json.dumps(content)))
+            return {'version': version}
+        if not body.strip() or not title:
+            return 400
+        if not TOKEN_FILE.is_file():
+            return 503
+        source = {'path': path, 'header': new_header(title, tags, description)}
+        result = publish(source, None, body, TOKEN_FILE.read_text().strip(), images)
+        if result == 204:
+            db.execute('DELETE FROM drafts WHERE id=?', (key,))
+        return result
 
 
 def safe_next(value):
@@ -206,8 +285,6 @@ class AccessHandler(BaseHTTPRequestHandler):
     def edit(self):
         if not valid_cookie(self.headers.get('Cookie')):
             return 401
-        if not TOKEN_FILE.is_file():
-            return 503
         if self.headers.get_content_type() != 'application/json':
             return 415
         if not PUBLISH_LOCK.acquire(blocking=False):
@@ -217,6 +294,10 @@ class AccessHandler(BaseHTTPRequestHandler):
             if not 0 < length <= 10 * 1024 * 1024:
                 return 413
             data = json.loads(self.rfile.read(length))
+            if isinstance(data, dict) and 'action' in data:
+                return write_article(data)
+            if not TOKEN_FILE.is_file():
+                return 503
             if not isinstance(data, dict) or not all(isinstance(data.get(k), str)
                     for k in ('id', 'body', 'original')):
                 return 400
@@ -236,7 +317,7 @@ class AccessHandler(BaseHTTPRequestHandler):
             return 413
         except (ValueError, RecursionError):
             return 400
-        except (OSError, KeyError):
+        except (OSError, KeyError, sqlite3.Error):
             return 502
         finally:
             PUBLISH_LOCK.release()
@@ -246,7 +327,12 @@ class AccessHandler(BaseHTTPRequestHandler):
             self.respond(403)
             return
         if self.path == '/_access/edit':
-            self.respond(self.edit())
+            result = self.edit()
+            if isinstance(result, dict):
+                self.respond(200, json.dumps(result).encode(),
+                             {'Content-Type': 'application/json; charset=utf-8'})
+            else:
+                self.respond(result)
             return
         if self.path == '/_access/logout':
             self.respond(303, headers={

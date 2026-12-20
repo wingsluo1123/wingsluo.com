@@ -1,9 +1,13 @@
 ---
 import IconEdit from "@/assets/icons/IconEdit.svg";
-const { id } = Astro.props;
+const { id, compose = false } = Astro.props;
 ---
 
-<article-editor data-id={id} data-pagefind-ignore>
+<article-editor
+  data-id={id}
+  data-compose={compose ? "" : undefined}
+  data-pagefind-ignore
+>
   <div hidden data-document class="app-prose max-w-app w-full"></div>
   <input type="file" hidden multiple accept="image/*" aria-label="本机图片" />
   <div class="tools">
@@ -41,7 +45,14 @@ const { id } = Astro.props;
         ><path d="M12 3v13m-5-5 5 5 5-5M4 16v4h16v-4"></path></svg
       ></button
     >
-    <button data-save disabled>保存并发布</button>
+    {
+      compose && (
+        <button data-draft title="保存草稿" aria-label="保存草稿">
+          存草稿
+        </button>
+      )
+    }
+    <button data-save disabled>{compose ? "发布" : "保存并发布"}</button>
   </div>
   <p role="status" aria-live="polite"></p>
 </article-editor>
@@ -117,6 +128,31 @@ const { id } = Astro.props;
   .bar [data-save] {
     color: var(--accent-foreground);
     background: var(--accent);
+  }
+  .bar [data-draft] {
+    width: auto;
+    padding-inline: 0.5rem;
+    color: var(--accent);
+  }
+  @media (max-width: 360px) {
+    [data-compose] .bar button {
+      width: 2.3rem;
+    }
+    [data-compose] .bar :is([data-draft], [data-save]) {
+      width: auto;
+      padding-inline: 0.5rem;
+    }
+  }
+  [data-compose] [data-document] :global(.tiptap) {
+    min-height: 50dvh;
+  }
+  [data-compose][data-editing]
+    :global(.tiptap > p:only-child:has(> br:only-child))::before {
+    content: "开始写正文…";
+    float: left;
+    height: 0;
+    color: var(--muted-foreground);
+    pointer-events: none;
   }
   .tools [data-photo]:hover,
   .bar [data-save]:enabled:hover {

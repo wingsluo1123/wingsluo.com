@@ -1,0 +1,82 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import ArticleEditor from "@/components/ArticleEditor.astro";
+---
+
+<Layout title="新建文章">
+  <Header />
+  <main id="main-content" class="app-layout mt-8 pb-36">
+    <nav class="mb-6 flex items-center justify-between text-sm">
+      <h1 class="text-muted-foreground" data-writing>新建文章</h1>
+      <a class="text-accent hover:underline" href="/drafts/">草稿箱</a>
+    </nav>
+    <div data-fields class="border-border mb-7 grid gap-4 border-b pb-6">
+      <input
+        id="post-title"
+        aria-label="文章标题"
+        maxlength="160"
+        required
+        placeholder="文章标题"
+        class="text-accent text-3xl font-bold"
+      />
+      <label
+        >标签<input
+          id="post-tags"
+          maxlength="400"
+          placeholder="用逗号分隔，可选"
+        /></label
+      >
+      <label
+        >摘要<textarea
+          id="post-description"
+          maxlength="500"
+          rows="2"
+          placeholder="留空时自动摘取正文开头"></textarea></label
+      >
+    </div>
+    <div data-created hidden class="border-border mb-6 border-b pb-5">
+      <h2 class="text-accent mb-4 text-3xl font-bold"></h2>
+      <p role="status">文章已提交，自动部署完成后会出现在首页。</p>
+      <div class="text-accent mt-4 flex gap-5">
+        <a href="/">返回首页</a><a data-post hidden>查看文章</a><a
+          href="/write/"
+          data-astro-reload>再写一篇</a
+        >
+      </div>
+    </div>
+    <ArticleEditor compose />
+  </main>
+</Layout>
+<style>
+  label {
+    display: grid;
+    grid-template-columns: 3.25rem 1fr;
+    color: var(--muted-foreground);
+    line-height: 1.6;
+  }
+  input,
+  textarea {
+    width: 100%;
+    min-width: 0;
+    background: transparent;
+  }
+  label input,
+  textarea {
+    color: var(--foreground);
+    font-size: 1rem;
+  }
+  input:focus,
+  textarea:focus {
+    outline: none;
+    box-shadow: 0 1px var(--accent);
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--muted-foreground);
+    opacity: 0.8;
+  }
+  [data-created] h2 {
+    overflow-wrap: anywhere;
+  }
+</style>

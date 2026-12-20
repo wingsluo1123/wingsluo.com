@@ -1,4 +1,5 @@
 import type { createEditor } from "./markdown-editor";
+import { composer } from "./drafts";
 
 type Source = { path: string; body: string; header: string };
 function anchorFor(article: HTMLElement) {
@@ -30,7 +31,8 @@ function anchorFor(article: HTMLElement) {
 export function initArticleEditor(root: HTMLElement) {
   const controller = new AbortController();
   const { signal } = controller;
-  const article = document.getElementById("article")!;
+  const article = document.getElementById("article");
+  const writing = root.hasAttribute("data-compose") ? composer() : null;
   const mount = root.querySelector<HTMLElement>("[data-document]")!;
   const button = (name: string) =>
     root.querySelector<HTMLButtonElement>("[data-" + name + "]")!;
@@ -67,12 +69,15 @@ export function initArticleEditor(root: HTMLElement) {
   const lock = (value: boolean) => {
     busy = value;
     for (const b of root.querySelectorAll("button")) b.disabled = value;
-    save.disabled = value || !dirty;
+    save.disabled = value || (!dirty && !writing);
+    if (writing) writing.fields.inert = value;
     mount.inert = value;
   };
   const changed = () => {
     if (!session) return;
     dirty = true;
+    if (writing)
+      document.querySelector("[data-writing]")!.textContent = "未保存";
     save.disabled = busy;
     say("");
   };
@@ -95,14 +100,18 @@ export function initArticleEditor(root: HTMLElement) {
   };
   const mode = (on: boolean) => {
     editing = on;
-    const active = on || dirty || published;
-    if (article.hidden !== active) {
+    const active = on || dirty || published || !!writing;
+    if (article && article.hidden !== active) {
       const restore = anchorFor(active ? article : mount);
       article.hidden = active;
       mount.hidden = !active;
       restore?.(active ? mount : article);
     }
     session?.editor.setEditable(on, false);
+    if (writing) {
+      mount.hidden = false;
+      writing.fields.inert = !on;
+    }
     toggle.title = on ? "返回阅读" : "编辑文章";
     toggle.setAttribute("aria-label", toggle.title);
     toggle.setAttribute("aria-pressed", String(on));
@@ -120,6 +129,26 @@ export function initArticleEditor(root: HTMLElement) {
     lock(true);
     say("正在加载编辑器…", 0);
     try {
+      if (writing) {
+        const [module, draft] = await Promise.all([
+          import("./markdown-editor"),
+          writing.load(),
+        ]);
+        if (signal.aborted) return;
+        root.dataset.id = writing.id;
+        session = module.createEditor(
+          mount,
+          draft.body,
+          writing.id,
+          changed,
+          insert,
+          draft.images
+        );
+        writing.fields.addEventListener("input", changed, { signal });
+        mode(true);
+        say("");
+        return;
+      }
       const [module, response, available] = await Promise.all([
         import("./markdown-editor"),
         fetch("/edit-source/" + root.dataset.id + ".json", {
@@ -172,16 +201,45 @@ export function initArticleEditor(root: HTMLElement) {
   button("undo").onclick = () => session?.editor.chain().focus().undo().run();
   button("export").onclick = () => {
     const link = document.createElement("a");
-    link.download = source.path.split("/").pop()!;
+    link.download = writing
+      ? writing.id + ".md"
+      : source.path.split("/").pop()!;
     link.href = URL.createObjectURL(
-      new Blob([source.header, session!.exportText()], {
-        type: "text/markdown",
-      })
+      new Blob(
+        [writing?.exportHeader() ?? source.header, session!.exportText()],
+        {
+          type: "text/markdown",
+        }
+      )
     );
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   };
+  const submitNew = async (publish: boolean) => {
+    if (!session || !writing || busy) return;
+    lock(true);
+    say(publish ? "正在提交文章和图片…" : "正在保存草稿…", 0);
+    try {
+      await writing.save(
+        session.serialize(),
+        session.images(),
+        publish,
+        session.editor.getText()
+      );
+      dirty = false;
+      if (publish) {
+        mode(false);
+        toggle.hidden = true;
+        say("");
+      } else say("草稿已保存，可在草稿箱继续编辑。");
+    } catch (e) {
+      say((e as Error).message, 8000);
+    } finally {
+      lock(false);
+    }
+  };
   save.onclick = async () => {
+    if (writing) return submitNew(true);
     if (!session || busy || !dirty) return;
     const body = session.serialize();
     if (!body.trim()) {
@@ -232,6 +290,10 @@ export function initArticleEditor(root: HTMLElement) {
       lock(false);
     }
   };
+  if (writing) {
+    button("draft").onclick = () => submitNew(false);
+    toggle.click();
+  }
   window.addEventListener(
     "beforeunload",
     e => {

@@ -31,7 +31,7 @@ function loadBlocks(editor: Editor, body: string) {
     originals.push(text);
     separators.push(token.raw.slice(text.length));
   }
-  if (!blocks.length) throw new Error("正文为空。");
+  if (!blocks.length) return () => editor.getMarkdown();
   editor
     .chain()
     .setMeta("addToHistory", false)
@@ -107,9 +107,16 @@ export function createEditor(
   body: string,
   folder: string,
   changed: () => void,
-  addFiles: (files: File[], pos: number) => void
+  addFiles: (files: File[], pos: number) => void,
+  images: Record<string, string> = {}
 ) {
   const photos = new Map<string, string>();
+  for (const [name, encoded] of Object.entries(images)) {
+    photos.set(
+      "/images/" + folder + "/" + name,
+      "data:image/" + name.split(".").pop() + ";base64," + encoded
+    );
+  }
   const published = new Set<string>();
   const editor = new Editor({
     element: mount,

@@ -1,0 +1,87 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+---
+
+<Layout title="草稿箱">
+  <Header />
+  <main class="app-layout mt-10" id="main-content">
+    <div class="flex items-center justify-between">
+      <h1 class="text-3xl font-bold">草稿箱</h1>
+      <a class="text-accent hover:underline" href="/write/">＋ 新建文章</a>
+    </div>
+    <p class="text-muted-foreground my-5 text-sm">
+      所有已登录用户都可以查看和续写。发布前，草稿只保存在服务器上。
+    </p>
+    <draft-list>
+      <p role="status">正在加载…</p>
+      <ul></ul>
+      <template>
+        <li
+          class="border-border flex items-center justify-between gap-4 border-t py-5"
+        >
+          <a class="min-w-0 flex-1 hover:underline">
+            <strong class="text-accent block text-lg wrap-anywhere"></strong>
+            <time class="text-muted-foreground mt-1 block text-sm"></time>
+          </a>
+          <button
+            class="text-muted-foreground cursor-pointer p-2 hover:text-red-500"
+            >删除</button
+          >
+        </li>
+      </template>
+    </draft-list>
+  </main>
+</Layout>
+<script>
+  import { draftRequest } from "@/scripts/drafts";
+  type Item = { id: string; version: string; title: string; updated: number };
+  if (!customElements.get("draft-list"))
+    customElements.define(
+      "draft-list",
+      class extends HTMLElement {
+        async connectedCallback() {
+          const status = this.querySelector("p")!;
+          const list = this.querySelector("ul")!;
+          const template = this.querySelector("template")!;
+          list.replaceChildren();
+          try {
+            const { drafts } = await draftRequest<{ drafts: Item[] }>({
+              action: "list",
+            });
+            status.textContent = drafts.length ? "" : "还没有草稿。";
+            for (const { id, version, title, updated } of drafts) {
+              const row = template.content.firstElementChild!.cloneNode(
+                true
+              ) as HTMLElement;
+              const name = title || "未命名文章";
+              row.querySelector("strong")!.textContent = name;
+              row.querySelector("a")!.href = "/write/?draft=" + id;
+              row.querySelector("time")!.textContent = new Date(
+                updated
+              ).toLocaleString("zh-CN");
+              const button = row.querySelector("button")!;
+              button.onclick = async () => {
+                if (!confirm("确定删除草稿《" + name + "》及其中的图片吗？"))
+                  return;
+                button.disabled = true;
+                try {
+                  await draftRequest({ action: "delete", id, version });
+                  row.remove();
+                  status.textContent = list.children.length
+                    ? ""
+                    : "还没有草稿。";
+                } catch (e) {
+                  button.disabled = false;
+                  status.textContent = (e as Error).message;
+                }
+              };
+              list.append(row);
+            }
+          } catch (e) {
+            status.textContent = (e as Error).message;
+          }
+        }
+      }
+    );
+</script>
