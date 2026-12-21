@@ -438,6 +438,12 @@ MAC地址虽然叫做物理地址，但是并不属于物理层
 
 B接收到响应报文同样会把C的MAC地址保存到自己的缓存表中，然后就可以给C发送消息了。
 
+注意：ARP协议不能够跨链路使用，只能在同一段链路/同一段网络中使用，例如下面这个就不可以使用ARP
+
+![配图](/images/computer-networks/23796d9c34d155aa95a68488f7869fd60bd37044d37d0387054c84bd1c7cbdea.webp)
+
 **地址的动态与静态**
+
+![配图](/images/computer-networks/32f04be8a61ddf579915e7822743165a003c11bf992e57acb6d188f2d9628bc3.webp)
 
 
