@@ -496,6 +496,14 @@ B发送ACK给A，这时交换机1就会**登记**B的MAC了，并且又找到了
 
 **注意，帧交换表的每条记录都不是永久的，到期自动清除，因为MAC地址和交换机接口的对应关系不是永久的，接口的主机有可能会更换。ARP缓存表也是同理**
 
+**来点小习题**
+
+![配图](/images/computer-networks/397df84f5c4e08f92b157140f4a5991d7426bbb9511e04d93399f7222b239653.webp)
+
+![配图](/images/computer-networks/e81e8640226872fef2e50ad40d89da7c2710cfef08a0d28e18ad72e453cc97f9.webp)
+
+pdu(protocol data unit) 它是计网体系结构中对等实体间进行逻辑通信的对象。例如在数据链路层中，帧就是pdu
+
 
 
 
