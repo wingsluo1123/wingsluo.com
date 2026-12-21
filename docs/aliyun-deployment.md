@@ -10,6 +10,8 @@ GitHub Actions 的 **Build blog** 会检查代码、构建站点，然后自动�
 只有检查和构建成功才会更新网站；部署后检查失败会恢复上一版本。
 不需要在服务器上运行 Node 或手动执行构建。
 
+构建会在 `astro build` 之后运行 `optimize-images.mjs` 生成响应式 WebP 图片，并把静态产物部署到阿里云。图片加载和 Caddy 私有缓存策略见 [文章图片加载优化](article-images.md)。
+
 文章和独立内容页的 Markdown（`src/content/**/*.md`）不强制检查排版格式，
 可直接使用 Typora 编辑。多余空行、行尾空格等不会阻止发布；网站代码仍检查格式，
 文章的元数据和内容仍需通过 Astro 校验与构建。

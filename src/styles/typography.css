@@ -144,3 +144,50 @@
     }
   }
 }
+
+/* Progressive article images: reserve their size, show a light placeholder
+   while a lazy rendition loads, then reveal it with a short fade. */
+@keyframes wings-image-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes wings-image-reveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@layer base {
+  .app-prose img[data-progressive]:not(.is-loaded):not(.is-error) {
+    background-image: linear-gradient(
+      110deg,
+      var(--color-muted) 30%,
+      var(--color-background) 50%,
+      var(--color-muted) 70%
+    );
+    background-size: 200% 100%;
+    animation: wings-image-shimmer 1.4s linear infinite;
+    color: transparent;
+  }
+
+  .app-prose img[data-progressive].is-loaded:not(.is-instant) {
+    animation: wings-image-reveal 0.28s ease-out;
+  }
+
+  .app-prose img[data-progressive].is-error {
+    background-image: none;
+    color: inherit;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .app-prose img[data-progressive]:not(.is-loaded):not(.is-error),
+    .app-prose img[data-progressive].is-loaded:not(.is-instant) {
+      animation: none;
+    }
+  }
+}

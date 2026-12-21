@@ -1,7 +1,13 @@
 (wingsluo-blog) {
     root * /var/www/wingsluo-live/current
     encode zstd gzip
-    header Cache-Control "private, no-store, max-age=0"
+    # HTML and API data stay fresh, while authenticated browsers may keep
+    # immutable build assets and article images in their private cache.
+    @revalidate not path /_optimized-images/* /_astro/* /images/*
+    header @revalidate Cache-Control "private, no-store, max-age=0"
+    header /_optimized-images/* Cache-Control "private, max-age=31536000, immutable"
+    header /_astro/* Cache-Control "private, max-age=31536000, immutable"
+    header /images/* Cache-Control "private, max-age=604800"
     header X-Robots-Tag "noindex, nofollow, noarchive"
     header X-Content-Type-Options "nosniff"
     header Referrer-Policy "strict-origin-when-cross-origin"

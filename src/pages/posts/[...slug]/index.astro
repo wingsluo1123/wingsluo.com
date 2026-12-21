@@ -632,7 +632,13 @@ const ogImage = ogImageUrl
     }
 
     function activate(image) {
-      open(image.currentSrc || image.src, image.alt, image);
+      // srcset picks a rendition for the column width; the lightbox starts
+      // with the largest optimized source so zooming stays sharp.
+      open(
+        image.dataset.zoomSrc || image.currentSrc || image.src,
+        image.alt,
+        image
+      );
     }
 
     article.addEventListener("click", e => {
@@ -651,6 +657,28 @@ const ogImage = ogImageUrl
     });
   }
   initLightbox();
+
+  /** Reveal lazy images with a short fade; the CSS shows a placeholder meanwhile. */
+  function initProgressiveImages() {
+    const images = Array.from(
+      document.querySelectorAll("#article img[data-progressive]")
+    );
+    for (const image of images) {
+      if (image.classList.contains("is-loaded")) continue;
+      if (image.complete) {
+        image.classList.add(image.naturalWidth > 0 ? "is-loaded" : "is-error");
+        image.classList.add("is-instant");
+        continue;
+      }
+      image.addEventListener("load", () => image.classList.add("is-loaded"), {
+        once: true,
+      });
+      image.addEventListener("error", () => image.classList.add("is-error"), {
+        once: true,
+      });
+    }
+  }
+  initProgressiveImages();
 
   if (!window.__lightboxSwapBound) {
     window.__lightboxSwapBound = true;
