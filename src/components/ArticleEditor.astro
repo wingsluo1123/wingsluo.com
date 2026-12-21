@@ -1,11 +1,12 @@
 ---
 import IconEdit from "@/assets/icons/IconEdit.svg";
-const { id, compose = false } = Astro.props;
+const { id, compose = false, toc = true } = Astro.props;
 ---
 
 <article-editor
   data-id={id}
   data-compose={compose ? "" : undefined}
+  data-toc={toc && !compose ? "" : undefined}
   data-pagefind-ignore
 >
   <div hidden data-meta class="meta">
@@ -321,7 +322,10 @@ const { id, compose = false } = Astro.props;
     color: #b91c1c;
     background: #dc262614;
   }
-  :global(main:has(article-editor[data-active]) :is(.toc-side, .post-fab)) {
+  :global(
+    main:has(article-editor[data-active][data-editing])
+      :is(.toc-side, .post-fab)
+  ) {
     display: none;
   }
   @media (max-height: 500px), (max-width: 640px) {

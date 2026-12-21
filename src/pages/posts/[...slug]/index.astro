@@ -152,7 +152,10 @@ const ogImage = ogImageUrl
       </article>
       {
         !hideEditPost && post.filePath?.endsWith(".md") && (
-          <ArticleEditor id={post.id} />
+          <ArticleEditor
+            id={post.id}
+            toc={Boolean(config.features.toc) && !hideToc}
+          />
         )
       }
     </div>

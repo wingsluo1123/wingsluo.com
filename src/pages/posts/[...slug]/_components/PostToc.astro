@@ -11,27 +11,28 @@ const { headings } = Astro.props;
 const t = useTranslations(Astro.currentLocale);
 const label = t.post.tableOfContents;
 const items = buildTocTree(headings);
+const showToc = hasToc(headings);
 ---
 
-{
-  hasToc(headings) && (
-    <aside class="toc-side" data-pagefind-ignore>
-      <a href="#article" class="toc-skip">
-        {t.a11y.skipTableOfContents}
-      </a>
-      <nav aria-labelledby="toc-side-label" data-toc-nav>
-        <h2 id="toc-side-label" class="toc-label">
-          {label}
-        </h2>
-        <TocList items={items} />
-        <button type="button" class="toc-back-to-top" data-back-to-top>
-          <IconArrowNarrowUp class="size-4" aria-hidden="true" />
-          {t.post.backToTop}
-        </button>
-      </nav>
-    </aside>
-  )
-}
+<aside
+  class="toc-side"
+  data-pagefind-ignore
+  data-toc-empty={showToc ? undefined : ""}
+>
+  <a href="#article" class="toc-skip">
+    {t.a11y.skipTableOfContents}
+  </a>
+  <nav aria-labelledby="toc-side-label" data-toc-nav>
+    <h2 id="toc-side-label" class="toc-label">
+      {label}
+    </h2>
+    <TocList items={items} />
+    <button type="button" class="toc-back-to-top" data-back-to-top>
+      <IconArrowNarrowUp class="size-4" aria-hidden="true" />
+      {t.post.backToTop}
+    </button>
+  </nav>
+</aside>
 
 <script>
   let cleanup: (() => void) | undefined;
@@ -115,6 +116,7 @@ const items = buildTocTree(headings);
   }
 
   document.addEventListener("astro:page-load", initToc);
+  document.addEventListener("wingsluo:toc-change", initToc);
   document.addEventListener("astro:before-swap", () => cleanup?.());
 </script>
 
@@ -196,6 +198,9 @@ const items = buildTocTree(headings);
   .toc-side {
     display: none;
   }
+  .toc-side[data-toc-empty] {
+    display: none;
+  }
   .toc-side > nav {
     position: sticky;
     top: 2rem;
@@ -224,7 +229,7 @@ const items = buildTocTree(headings);
   }
 
   /* The layout TOC replaces an author-written one (deprecated, see rehypeInlineToc). */
-  .post-body:has(.toc-side) .toc-inline {
+  .post-body:has(.toc-side:not([data-toc-empty])) .toc-inline {
     display: none;
   }
 

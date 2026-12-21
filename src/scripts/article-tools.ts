@@ -1,6 +1,7 @@
 import type { createEditor } from "./markdown-editor";
 import { composer, DraftError } from "./drafts";
 import { forgetEdit, localEdit, rememberEdit } from "./edit-drafts";
+import { createPreviewToc } from "./live-toc";
 import {
   localPost,
   remember,
@@ -129,6 +130,10 @@ export function initArticleEditor(root: HTMLElement) {
   let originalDescription = "";
   let originalTags: string[] = [];
   const writingLabel = () => document.querySelector("[data-writing]")!;
+  const toc =
+    !writing && root.hasAttribute("data-toc")
+      ? createPreviewToc(mount, true)
+      : undefined;
   const tagsEqual = (a: string[], b: string[]) =>
     a.length === b.length && a.every((tag, index) => tag === b[index]);
   const readTags = (value: string) =>
@@ -377,6 +382,11 @@ export function initArticleEditor(root: HTMLElement) {
     photo.hidden = bar.hidden = !on;
     if (!writing) discard.hidden = !on || !dirty;
     if (!writing) metaBox.hidden = !on;
+    if (toc) {
+      if (on) toc.close();
+      else if (active) toc.sync();
+      else toc.restore();
+    }
     keyboard();
     if (!on && dirty) say("正在预览未保存的草稿，重新编辑可发布。");
   };
