@@ -40,15 +40,15 @@ REPO = 'https://api.github.com/repos/wingsluo1123/wingsluo.com'
 PUBLISH_LOCK = threading.Lock()
 DRAFTS = Path(os.environ.get('BLOG_DRAFTS_DB', '/var/lib/wingsluo-access/drafts.sqlite'))
 DRAFT_ACTIONS = ('list', 'load', 'draft', 'create', 'delete')
-# New-article drafts stay small. Editing an existing published article may add
-# any number of photos; only this remembered-data safety budget still applies.
+# Every editor accepts any number of photos. Only this single-submission
+# remembered-data safety budget still applies.
 # Keep in sync with EDIT_IMAGE_BUDGET in src/scripts/markdown-editor.ts.
 EDIT_IMAGE_BUDGET = 128 * 1024 * 1024
 MAX_REQUEST_BYTES = EDIT_IMAGE_BUDGET + 4 * 1024 * 1024
 
 
-def image_files(path, body, images, unlimited=False):
-    if not isinstance(images, dict) or (not unlimited and len(images) > 8):
+def image_files(path, body, images):
+    if not isinstance(images, dict):
         raise ValueError('Invalid image list')
     folder = 'images/' + path[len('src/content/posts/'):-3] + '/'
     files = {}
@@ -57,7 +57,7 @@ def image_files(path, body, images, unlimited=False):
         if not isinstance(encoded, str) or not re.fullmatch(r'[0-9a-f]{64}\.(webp|png)', name):
             raise ValueError('Invalid image')
         size += len(encoded)
-        if size > (EDIT_IMAGE_BUDGET if unlimited else 8 * 1024 * 1024):
+        if size > EDIT_IMAGE_BUDGET:
             raise OverflowError
         if hashlib.sha256(encoded.encode()).hexdigest() != name.split('.')[0]:
             raise ValueError('Image checksum mismatch')
@@ -139,11 +139,11 @@ def update_header(header, description=None, tags=None):
 
 
 def publish(source, original, body, token, images, expected_header=None,
-            description=None, tags=None, unlimited_images=False):
+            description=None, tags=None):
     path = source['path']
     if not re.fullmatch(r'src/content/posts/(?:[\w-]+/)*[\w-]+\.md', path):
         return 400
-    files = image_files(path, body, images, unlimited_images)
+    files = image_files(path, body, images)
     headers = {'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json',
                'User-Agent': 'wingsluo-editor'}
 
@@ -443,7 +443,7 @@ class AccessHandler(BaseHTTPRequestHandler):
                 source, data['original'], data['body'], TOKEN_FILE.read_text().strip(),
                 data.get('images', {}), expected_header=expected,
                 description=data['description'] if 'description' in data else None,
-                tags=data['tags'] if 'tags' in data else None, unlimited_images=True)
+                tags=data['tags'] if 'tags' in data else None)
             if result == 204 and data.get('returnHeader'):
                 return {'header': source['header']}
             return result

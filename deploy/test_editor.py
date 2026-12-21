@@ -248,7 +248,7 @@ class EditorTests(unittest.TestCase):
         self.assertEqual(self.delete(self.source, "Old", header, "test"), 204)
         self.assertEqual(self.calls[-1][0], "GET")
 
-    def test_inline_images_have_no_count_limit_but_keep_a_budget(self):
+    def test_images_have_no_count_limit_in_drafts_or_publish_but_keep_a_budget(self):
         images = {}
         refs = []
         original = base64.b64decode(self.image)
@@ -258,12 +258,15 @@ class EditorTests(unittest.TestCase):
             images[name] = encoded
             refs.append("![](/images/test/" + name + ")")
         body = "\n\n".join(refs)
-        with self.assertRaises(ValueError):
-            self.publish(self.source, "Old", body, "test", images)
+        # New-article drafts can also hold more than the former eight images.
+        post = dict(self.post, images=images,
+                    body=body.replace('/images/test/', '/images/' + self.post['id'] + '/'))
+        post.update(self.write(dict(post, action='draft')))
+        self.assertEqual(len(self.write(dict(post, action='load'))['images']), 9)
+        self.assertEqual(self.write(dict(post, action='delete')), 204)
         self.assertFalse(self.calls)
-        # Editing an existing article accepts more than the old eight images.
-        self.assertEqual(self.publish(self.source, "Old", body, "test", images,
-                                      unlimited_images=True), 204)
+        # Publishing (new or existing articles) accepts more than the old eight.
+        self.assertEqual(self.publish(self.source, "Old", body, "test", images), 204)
         tree = [payload for method, url, payload in self.calls
                 if method == "POST" and url == "git/trees"][0]
         self.assertEqual(len(tree["tree"]), 1 + 9)
@@ -273,7 +276,7 @@ class EditorTests(unittest.TestCase):
         with patch.dict(self.publish.__globals__, EDIT_IMAGE_BUDGET=100):
             with self.assertRaises(OverflowError):
                 self.publish(self.source, self.raw[len(self.source["header"]):], body,
-                             "test", images, unlimited_images=True)
+                             "test", images)
 
 
 if __name__ == "__main__":
