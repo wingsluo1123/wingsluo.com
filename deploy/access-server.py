@@ -39,10 +39,16 @@ BRANCH = 'feat/astropaper-blog'
 REPO = 'https://api.github.com/repos/wingsluo1123/wingsluo.com'
 PUBLISH_LOCK = threading.Lock()
 DRAFTS = Path(os.environ.get('BLOG_DRAFTS_DB', '/var/lib/wingsluo-access/drafts.sqlite'))
+DRAFT_ACTIONS = ('list', 'load', 'draft', 'create', 'delete')
+# New-article drafts stay small. Editing an existing published article may add
+# any number of photos; only this remembered-data safety budget still applies.
+# Keep in sync with EDIT_IMAGE_BUDGET in src/scripts/markdown-editor.ts.
+EDIT_IMAGE_BUDGET = 128 * 1024 * 1024
+MAX_REQUEST_BYTES = EDIT_IMAGE_BUDGET + 4 * 1024 * 1024
 
 
-def image_files(path, body, images):
-    if not isinstance(images, dict) or len(images) > 8:
+def image_files(path, body, images, unlimited=False):
+    if not isinstance(images, dict) or (not unlimited and len(images) > 8):
         raise ValueError('Invalid image list')
     folder = 'images/' + path[len('src/content/posts/'):-3] + '/'
     files = {}
@@ -51,7 +57,7 @@ def image_files(path, body, images):
         if not isinstance(encoded, str) or not re.fullmatch(r'[0-9a-f]{64}\.(webp|png)', name):
             raise ValueError('Invalid image')
         size += len(encoded)
-        if size > 8 * 1024 * 1024:
+        if size > (EDIT_IMAGE_BUDGET if unlimited else 8 * 1024 * 1024):
             raise OverflowError
         if hashlib.sha256(encoded.encode()).hexdigest() != name.split('.')[0]:
             raise ValueError('Image checksum mismatch')
@@ -66,11 +72,78 @@ def image_files(path, body, images):
     return files
 
 
-def publish(source, original, body, token, images):
+def article_parts(raw):
+    match = re.match(r'^---\n[\s\S]*?\n---[ \t]*\n', raw)
+    if not match:
+        raise ValueError('Invalid frontmatter')
+    return raw[:match.end()], raw[match.end():]
+
+
+def clean_tags(tags):
+    if isinstance(tags, str):
+        values = re.split('[,，]', tags)
+    elif isinstance(tags, list) and all(isinstance(tag, str) for tag in tags):
+        values = tags
+    else:
+        raise ValueError('Invalid tags')
+    labels = list(dict.fromkeys(tag.strip() for tag in values if tag.strip()))
+    if (len(labels) > 15 or any(len(tag) > 40 or not re.search(r'[^\W_]', tag)
+            or re.search(r'[/\\?#%]', tag) for tag in labels)):
+        raise ValueError('Invalid tags')
+    return labels
+
+
+def clean_description(description):
+    if not isinstance(description, str) or len(description) > 500:
+        raise ValueError('Invalid description')
+    return description.strip()
+
+
+def update_header(header, description=None, tags=None):
+    """Rewrite only the requested top-level frontmatter fields.
+
+    Other fields, their order and all untouched formatting stay byte-for-byte
+    intact. This also replaces block-style or multi-line values for a field.
+    """
+    lines = header.splitlines(keepends=True)
+    if len(lines) < 3 or lines[0].strip() != '---' or lines[-1].strip() != '---':
+        raise ValueError('Invalid frontmatter')
+    fields = []
+    for line in lines[1:-1]:
+        match = re.match(r'^([A-Za-z_][A-Za-z0-9_-]*):', line)
+        if match:
+            fields.append([match.group(1), [line]])
+        elif fields:
+            fields[-1][1].append(line)
+        else:
+            fields.append([None, [line]])
+    updates = {}
+    if description is not None:
+        updates['description'] = 'description: ' + json.dumps(
+            clean_description(description), ensure_ascii=False) + '\n'
+    if tags is not None:
+        updates['tags'] = 'tags: ' + json.dumps(clean_tags(tags), ensure_ascii=False) + '\n'
+    output = []
+    seen = set()
+    for key, block in fields:
+        if key in updates:
+            if key not in seen:
+                output.append(updates[key])
+                seen.add(key)
+        else:
+            output.extend(block)
+    for key in ('description', 'tags'):
+        if key in updates and key not in seen:
+            output.append(updates[key])
+    return lines[0] + ''.join(output) + lines[-1]
+
+
+def publish(source, original, body, token, images, expected_header=None,
+            description=None, tags=None, unlimited_images=False):
     path = source['path']
     if not re.fullmatch(r'src/content/posts/(?:[\w-]+/)*[\w-]+\.md', path):
         return 400
-    files = image_files(path, body, images)
+    files = image_files(path, body, images, unlimited_images)
     headers = {'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json',
                'User-Agent': 'wingsluo-editor'}
 
@@ -85,6 +158,8 @@ def publish(source, original, body, token, images):
     endpoint = '/contents/' + quote(path)
     creating = original is None
     message = ('Create ' if creating else 'Update ') + path
+    expected_header = source['header'] if expected_header is None else expected_header
+    header = source['header']
     if not creating or files:
         try:
             current = github(endpoint + '?ref=' + quote(head or BRANCH, safe=''))
@@ -95,9 +170,16 @@ def publish(source, original, body, token, images):
             if creating:
                 return 409
             raw = base64.b64decode(current['content']).decode('utf8').replace('\r\n', '\n')
-            if raw != source['header'] + original:
+            current_header, _ = article_parts(raw)
+            if raw != expected_header + original:
                 return 409
-    text = source['header'] + body
+            # Use the repository's current header, not the deployed page's copy:
+            # another edit may already be committed while deployment is pending.
+            header = current_header
+    if description is not None or tags is not None:
+        header = update_header(header, description=description, tags=tags)
+    source['header'] = header
+    text = header + body
     if not files:
         payload = {'branch': BRANCH, 'message': message,
                    'content': base64.b64encode(text.encode()).decode()}
@@ -119,11 +201,38 @@ def publish(source, original, body, token, images):
     return 204
 
 
+def delete_article(source, original, expected_header, token):
+    path = source['path']
+    if not re.fullmatch(r'src/content/posts/(?:[\w-]+/)*[\w-]+\.md', path):
+        return 400
+    headers = {'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json',
+               'User-Agent': 'wingsluo-editor'}
+    endpoint = '/contents/' + quote(path)
+
+    def github(url, payload=None, method=None):
+        data = None if payload is None else json.dumps(payload).encode()
+        request = Request(REPO + url, data=data, headers=headers, method=method)
+        with urlopen(request, timeout=30) as response:
+            return json.load(response)
+
+    try:
+        current = github(endpoint + '?ref=' + quote(BRANCH, safe=''))
+    except HTTPError as error:
+        if error.code == 404:
+            return 204
+        raise
+    raw = base64.b64decode(current['content']).decode('utf8').replace('\r\n', '\n')
+    expected_header = source['header'] if expected_header is None else expected_header
+    if raw != expected_header + original:
+        return 409
+    github(endpoint, {'message': 'Delete ' + path, 'sha': current['sha'], 'branch': BRANCH}, 'DELETE')
+    return 204
+
+
 def new_header(title, tags, description):
-    labels = list(dict.fromkeys(t.strip() for t in re.split('[,，]', tags) if t.strip()))
-    if (not title or len(labels) > 15 or any(len(t) > 40 or not re.search(r'[^\W_]', t)
-            or re.search(r'[/\\?#%]', t) for t in labels)):
-        raise ValueError('Invalid title or tags')
+    labels = clean_tags(tags)
+    if not title:
+        raise ValueError('Invalid title')
     date = datetime.now(timezone(timedelta(hours=8))).isoformat(timespec='seconds')
     fields = {'title': title, 'description': description or title, 'tags': labels, 'draft': False}
     lines = [key + ': ' + json.dumps(value, ensure_ascii=False) for key, value in fields.items()]
@@ -291,14 +400,32 @@ class AccessHandler(BaseHTTPRequestHandler):
             return 429
         try:
             length = int(self.headers.get('Content-Length', '0'))
-            if not 0 < length <= 10 * 1024 * 1024:
+            if not 0 < length <= MAX_REQUEST_BYTES:
                 return 413
             data = json.loads(self.rfile.read(length))
-            if isinstance(data, dict) and 'action' in data:
+            if isinstance(data, dict) and data.get('action') in DRAFT_ACTIONS:
                 return write_article(data)
             if not TOKEN_FILE.is_file():
                 return 503
-            if not isinstance(data, dict) or not all(isinstance(data.get(k), str)
+            if not isinstance(data, dict):
+                return 400
+            if data.get('action') == 'delete_post':
+                if not all(isinstance(data.get(k), str) for k in ('id', 'original')):
+                    return 400
+                if (not re.fullmatch(r'[\w-]+(?:/[\w-]+)*', data['id'])
+                        or len(data['original'].encode()) > 900_000):
+                    return 400
+                expected = data.get('originalHeader')
+                if expected is not None and (not isinstance(expected, str) or len(expected) > 20_000):
+                    return 400
+                source_file = SITE / 'edit-source' / (data['id'] + '.json')
+                if not source_file.is_file():
+                    return 404
+                source = json.loads(source_file.read_text(encoding='utf8'))
+                return delete_article(source, data['original'], expected, TOKEN_FILE.read_text().strip())
+            if data.get('action') is not None:
+                return 400
+            if not all(isinstance(data.get(k), str)
                     for k in ('id', 'body', 'original')):
                 return 400
             if not re.fullmatch(r'[\w-]+(?:/[\w-]+)*', data['id']) or not data['body'].strip():
@@ -309,8 +436,17 @@ class AccessHandler(BaseHTTPRequestHandler):
             source = json.loads(source_file.read_text(encoding='utf8'))
             if len(data['body'].encode()) > 900_000 or len(data['original'].encode()) > 900_000:
                 return 413
-            return publish(source, data['original'], data['body'], TOKEN_FILE.read_text().strip(),
-                           data.get('images', {}))
+            expected = data.get('originalHeader')
+            if expected is not None and (not isinstance(expected, str) or len(expected) > 20_000):
+                return 400
+            result = publish(
+                source, data['original'], data['body'], TOKEN_FILE.read_text().strip(),
+                data.get('images', {}), expected_header=expected,
+                description=data['description'] if 'description' in data else None,
+                tags=data['tags'] if 'tags' in data else None, unlimited_images=True)
+            if result == 204 and data.get('returnHeader'):
+                return {'header': source['header']}
+            return result
         except HTTPError as error:
             return 409 if error.code in (409, 422) else 502
         except OverflowError:

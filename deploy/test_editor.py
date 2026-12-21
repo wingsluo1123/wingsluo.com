@@ -21,6 +21,8 @@ class EditorTests(unittest.TestCase):
                 app = runpy.run_path(str(Path(__file__).with_name("access-server.py")))
         self.publish = app["publish"]
         self.write = app["write_article"]
+        self.delete = app["delete_article"]
+        self.update_header = app["update_header"]
         workspace = tempfile.TemporaryDirectory()
         self.addCleanup(workspace.cleanup)
         token = Path(workspace.name) / 'test-token'
@@ -35,28 +37,52 @@ class EditorTests(unittest.TestCase):
         self.body = "New ![](/images/test/" + self.name + ")"
         self.images = {self.name: self.image}
         self.calls = []
+        self.raw = self.source["header"] + "Old"
+        self.sha = "sha-old"
+        self.deleted = False
         mock = patch.dict(self.publish.__globals__, urlopen=self.request,
                           TOKEN_FILE=token, DRAFTS=Path(workspace.name) / "drafts.db")
         mock.start()
         self.addCleanup(mock.stop)
 
     def request(self, request, timeout):
+        method = request.get_method()
         url = request.full_url.split("/wingsluo.com/")[1]
-        self.calls.append((request.get_method(), url, json.loads(request.data or "null")))
+        payload = json.loads(request.data or "null")
+        self.calls.append((method, url, payload))
         if url.startswith('contents/src/content/posts/post-'):
-            if request.get_method() == "GET":
+            if method == "GET":
                 raise HTTPError(url, 404, 'Not found', {}, None)
             return io.BytesIO(b'{}')
-        text = (self.source["header"] + "Old").encode()
+        if url.startswith('contents/src/content/posts/test.md'):
+            if method == "GET":
+                if self.raw is None:
+                    raise HTTPError(url, 404, 'Not found', {}, None)
+                data = {"content": base64.b64encode(self.raw.encode()).decode(), "sha": self.sha}
+                return io.BytesIO(json.dumps(data).encode())
+            if method == "PUT":
+                self.raw = base64.b64decode(payload["content"]).decode()
+                self.sha = "sha-" + str(len(self.calls))
+                return io.BytesIO(b'{}')
+            if method == "DELETE":
+                if payload.get("sha") != self.sha:
+                    raise HTTPError(url, 409, 'Conflict', {}, None)
+                self.raw = None
+                self.deleted = True
+                return io.BytesIO(b'{}')
         responses = {
             "git/ref/heads/feat/astropaper-blog": {"object": {"sha": "base"}},
-            "contents/src/content/posts/test.md?ref=base": {"content": base64.b64encode(text).decode()},
             "git/commits/base": {"tree": {"sha": "original"}},
             "git/blobs": {"sha": "image"},
             "git/trees": {"sha": "updated"},
             "git/commits": {"sha": "commit"},
             "git/refs/heads/feat/astropaper-blog": {},
         }
+        if url == "git/trees":
+            for entry in payload.get("tree", []):
+                if entry.get("path") == self.source["path"] and "content" in entry:
+                    self.raw = entry["content"]
+                    self.sha = "sha-" + str(len(self.calls))
         return io.BytesIO(json.dumps(responses[url]).encode())
 
     def test_publish(self):
@@ -118,6 +144,136 @@ class EditorTests(unittest.TestCase):
         self.assertEqual(self.write(dict(post, action='delete')), 204)
         self.assertEqual(self.write(dict(post, action='load')), 404)
         self.assertEqual(self.write(dict(post, id='../test', action='create')), 400)
+
+    def rich_header(self):
+        return (
+            '---\n'
+            'title: "Test: A # title"\n'
+            '# keep this comment\n'
+            'description: >-\n'
+            '  old long\n'
+            '  description\n'
+            'tags:\n'
+            '  - old\n'
+            '  - "two words"\n'
+            'featured: true\n'
+            'modDatetime: 2026-11-24T12:00:00+08:00\n'
+            'typora-copy-images-to: ../../../public/images/test\n'
+            '---\n'
+        )
+
+    def test_update_header_preserves_other_fields(self):
+        header = self.rich_header()
+        updated = self.update_header(
+            header, description='新简介\n第二行', tags=['学习', 'AI', '学习'])
+        self.assertEqual(
+            updated,
+            '---\n'
+            'title: "Test: A # title"\n'
+            '# keep this comment\n'
+            'description: "新简介\\n第二行"\n'
+            'tags: ["学习", "AI"]\n'
+            'featured: true\n'
+            'modDatetime: 2026-11-24T12:00:00+08:00\n'
+            'typora-copy-images-to: ../../../public/images/test\n'
+            '---\n')
+        # Only the changed field is rewritten.
+        only_tags = self.update_header(header, tags='a, b，a')
+        self.assertIn('description: >-\n  old long\n  description\n', only_tags)
+        self.assertIn('tags: ["a", "b"]\n', only_tags)
+        self.assertEqual(self.update_header(header), header)
+        self.assertEqual(
+            self.update_header('---\ntitle: T\n---\n', description='', tags=[]),
+            '---\ntitle: T\ndescription: ""\ntags: []\n---\n')
+        for kwargs in [dict(tags='x' * 41), dict(tags=['t' + str(i) for i in range(16)]),
+                       dict(tags=['a/b']), dict(tags=['—']), dict(tags=5),
+                       dict(description='x' * 501), dict(description=5)]:
+            with self.assertRaises(ValueError):
+                self.update_header(header, **kwargs)
+
+    def test_publish_metadata_rewrites_only_requested_fields(self):
+        header = self.rich_header()
+        self.source["header"] = header
+        self.raw = header + "Old"
+        self.assertEqual(self.publish(self.source, "Old", "新正文", "test", {},
+                                      description="新简介", tags="学习, AI, 学习"), 204)
+        expected = self.update_header(header, description="新简介", tags=["学习", "AI"])
+        self.assertEqual(self.raw, expected + "新正文")
+        self.assertEqual(self.calls[-1][0], "PUT")
+        self.assertEqual(self.calls[-1][2]["branch"], "feat/astropaper-blog")
+        # The returned header is the exact content now stored in the repository.
+        self.assertEqual(self.source["header"], expected)
+        self.assertEqual(self.publish(self.source, "新正文", "再改正文", "test", {},
+                                      expected_header=expected, tags=["复习"]), 204)
+        only_tags = self.update_header(expected, tags=["复习"])
+        self.assertEqual(self.raw, only_tags + "再改正文")
+        self.assertIn('description: "新简介"\n', self.raw)
+        self.assertEqual(self.source["header"], only_tags)
+
+    def test_body_only_edit_keeps_header_exactly(self):
+        header = '---\ntitle: T\ndescription:    old spaced\ntags: [ a , b ]\n---\n'
+        self.source["header"] = header
+        self.raw = header + "Body"
+        self.assertEqual(self.publish(self.source, "Body", "Next", "test", {},
+                                      expected_header=header), 204)
+        self.assertEqual(self.raw, header + "Next")
+        self.assertEqual(self.source["header"], header)
+
+    def test_publish_rejects_stale_metadata(self):
+        header = '---\ntitle: T\ndescription: "original"\ntags: ["a"]\n---\n'
+        self.source["header"] = header
+        self.raw = self.update_header(header, description="远端简介") + "Old"
+        before = self.raw
+        self.assertEqual(self.publish(self.source, "Old", "New", "test", {},
+                                      expected_header=header, description="本地简介"), 409)
+        self.assertEqual(self.raw, before)
+        self.assertTrue(all(method == "GET" for method, _, _ in self.calls))
+
+    def test_delete_article_success_conflict_and_idempotence(self):
+        header = '---\ntitle: T\ndescription: "original"\ntags: ["a"]\n---\n'
+        self.source["header"] = header
+        self.sha = "sha-current"
+        self.raw = header + "Changed"
+        self.assertEqual(self.delete(self.source, "Old", header, "test"), 409)
+        self.assertFalse(self.deleted)
+        self.raw = header + "Old"
+        self.assertEqual(self.delete(self.source, "Old", header, "test"), 204)
+        self.assertTrue(self.deleted)
+        self.assertIsNone(self.raw)
+        method, url, payload = self.calls[-1]
+        self.assertEqual((method, url), ("DELETE", "contents/src/content/posts/test.md"))
+        self.assertEqual(payload, {"message": "Delete src/content/posts/test.md",
+                                   "sha": "sha-current", "branch": "feat/astropaper-blog"})
+        # Retrying after the file is already gone is a successful no-op.
+        self.assertEqual(self.delete(self.source, "Old", header, "test"), 204)
+        self.assertEqual(self.calls[-1][0], "GET")
+
+    def test_inline_images_have_no_count_limit_but_keep_a_budget(self):
+        images = {}
+        refs = []
+        original = base64.b64decode(self.image)
+        for index in range(9):
+            encoded = base64.b64encode(original + bytes([index])).decode()
+            name = hashlib.sha256(encoded.encode()).hexdigest() + ".png"
+            images[name] = encoded
+            refs.append("![](/images/test/" + name + ")")
+        body = "\n\n".join(refs)
+        with self.assertRaises(ValueError):
+            self.publish(self.source, "Old", body, "test", images)
+        self.assertFalse(self.calls)
+        # Editing an existing article accepts more than the old eight images.
+        self.assertEqual(self.publish(self.source, "Old", body, "test", images,
+                                      unlimited_images=True), 204)
+        tree = [payload for method, url, payload in self.calls
+                if method == "POST" and url == "git/trees"][0]
+        self.assertEqual(len(tree["tree"]), 1 + 9)
+        self.assertTrue(all("sha" in entry for entry in tree["tree"][1:]))
+        self.assertEqual(sum(method == "POST" and url == "git/blobs"
+                             for method, url, _ in self.calls), 9)
+        with patch.dict(self.publish.__globals__, EDIT_IMAGE_BUDGET=100):
+            with self.assertRaises(OverflowError):
+                self.publish(self.source, self.raw[len(self.source["header"]):], body,
+                             "test", images, unlimited_images=True)
 
 
 if __name__ == "__main__":
