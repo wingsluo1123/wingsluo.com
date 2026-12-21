@@ -207,7 +207,12 @@ export function createEditor(
       });
       return images;
     },
-    markPublished() {
+    markPublished(names?: string[]) {
+      if (names) {
+        for (const name of names)
+          published.add("/images/" + folder + "/" + name);
+        return;
+      }
       for (const path of active()) published.add(path);
     },
     async insert(files: File[], pos: number) {

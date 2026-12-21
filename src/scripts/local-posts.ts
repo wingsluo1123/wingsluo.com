@@ -1,4 +1,5 @@
 import { clear, createStore, get, keys, set } from "idb-keyval";
+import { clearEdits } from "./edit-drafts";
 
 type Post = {
   id: string;
@@ -70,6 +71,13 @@ export function watchDeployment(
     if (signal.aborted) return;
     try {
       if (!document.hidden) {
+        const current = await localPost(post.id);
+        // A newer save replaces this copy; its own watcher will take over.
+        if (!current) {
+          ready();
+          return;
+        }
+        if (current.time !== post.time) return;
         const response = await fetch("/edit-source/" + post.id + ".json", {
           cache: "no-store",
           redirect: "error",
@@ -144,8 +152,8 @@ document.addEventListener("submit", event => {
     form.getAttribute("action") === "/_access/logout"
   ) {
     event.preventDefault();
-    void clear(store)
-      .catch(() => {})
-      .finally(() => form.submit());
+    void Promise.all([clear(store).catch(() => {}), clearEdits()]).finally(() =>
+      form.submit()
+    );
   }
 });

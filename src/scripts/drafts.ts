@@ -6,6 +6,16 @@ type Draft = Fields & {
   version: string | null;
 };
 
+export class DraftError extends Error {
+  constructor(
+    message: string,
+    readonly status?: number
+  ) {
+    super(message);
+    this.name = "DraftError";
+  }
+}
+
 export async function draftRequest<T = void>(payload: object): Promise<T> {
   const response = await fetch("/_access/edit", {
     method: "POST",
@@ -13,7 +23,7 @@ export async function draftRequest<T = void>(payload: object): Promise<T> {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   }).catch(() => {
-    throw new Error("未确认保存结果，请检查网络后查看草稿箱或首页。");
+    throw new DraftError("未确认保存结果，请检查网络后查看草稿箱或首页。");
   });
   const messages: Record<number, string> = {
     400: "请检查标题、正文和标签。标签用逗号分隔，最多 15 个，每个不超过 40 字。",
@@ -25,8 +35,9 @@ export async function draftRequest<T = void>(payload: object): Promise<T> {
     429: "有人正在保存，请稍后重试。",
   };
   if (!response.ok)
-    throw new Error(
-      messages[response.status] ?? "服务暂不可用，请稍后重试或导出备份。"
+    throw new DraftError(
+      messages[response.status] ?? "服务暂不可用，请稍后重试或导出备份。",
+      response.status
     );
   return response.status === 204 ? (undefined as T) : response.json();
 }
@@ -47,9 +58,27 @@ export function composer() {
     tags: tags.value,
     description: description.value.trim(),
   });
+  // Drafts are written to the shared server draft box, so a refresh or another
+  // device can resume them. `version` guards against overwriting newer text.
+  const saveDraft = async (
+    body: string,
+    images: Record<string, string>
+  ): Promise<void> => {
+    const saved = await draftRequest<{ version: string }>({
+      ...metadata(),
+      body,
+      images,
+      id,
+      version,
+      action: "draft",
+    });
+    version = saved.version;
+    history.replaceState(history.state, "", "/write/?draft=" + id);
+  };
   return {
     id,
     fields,
+    metadata,
     async load() {
       if (!existing) return { body: "", images: {} };
       const draft = await draftRequest<Draft>({ action: "load", id });
@@ -94,12 +123,7 @@ export function composer() {
         info.description = excerpt.replace(/\s+/g, " ").trim().slice(0, 120);
       const payload = { ...info, body, images, id, version };
       if (!publish) {
-        const saved = await draftRequest<{ version: string }>({
-          ...payload,
-          action: "draft",
-        });
-        version = saved.version;
-        history.replaceState(history.state, "", "/write/?draft=" + id);
+        await saveDraft(body, images);
         heading.textContent = "草稿已保存";
         return;
       }
@@ -141,5 +165,8 @@ export function composer() {
       };
       window.setTimeout(check, 15000);
     },
+    // Used by the editor's idle autosave. Unlike `save`, it leaves the
+    // "已自动保存" label to the caller and never publishes.
+    saveDraft,
   };
 }
