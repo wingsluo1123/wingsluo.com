@@ -446,4 +446,44 @@ B接收到响应报文同样会把C的MAC地址保存到自己的缓存表中，
 
 ![配图](/images/computer-networks/32f04be8a61ddf579915e7822743165a003c11bf992e57acb6d188f2d9628bc3.webp)
 
+**MAC IP ARP 小结**
+
+![配图](/images/computer-networks/a551130943d3982f70caf5afcff78b02bcb52a87c634f6d8dc1e2a31888d8158.webp)
+
+### 集线器与交换机机区别
+
+集线器上的主机通过共享总线发送帧给目的主机，交换机上的主机先发送帧给交换机 交换机再发送帧给目的主机
+
+**以下是单播帧的情况**  
+如果是两个主机同时发送帧给另一个主机：  
+集线器：那么会发生碰撞并将碰撞后的帧发送给目的主机  
+交换机：会将两个帧先缓存起来，然后逐个转发给目的主机  
+![配图](/images/computer-networks/4b76fb958dc3400310c21cb0fb7e185cad0ef4cec796f04daa1ca68814232f7d.webp)![配图](/images/computer-networks/9f8950d32b2a67c32e8100127caac7498870e4356b8be19bbaa7194e6aa8348a.webp)  
+当各自扩展以太网的时候，集线器会发送给另一个集线器，而交换机不会
+
+![配图](/images/computer-networks/e14d0a4e80958a84f90da37a2b1860063ab18706e65622e7c976c3aed420bb43.webp)
+
+**以下是广播帧的情况：**
+
+集线器和交换机基本没啥区别
+
+简单来说，交换机可以隔离碰撞阈（冲突域）
+
+![配图](/images/computer-networks/2a679227ec2bb80b6ec9d6f6c32e9ebe447342154595fc1eb41ca893a7b97f9c.webp)
+
+**交换机示意图与相关介绍：**
+
+![配图](/images/computer-networks/76cf449bec3294c158fca7278c4aa8f3091260cf3077c483954f0332ecd6a392.webp)
+
+小结：  
+![配图](/images/computer-networks/b9a45abccd41ba709bdd58eb6da16c80d85eee9697845ab34b8ba4bcd24e7776.webp)
+
+### 以太网交换机自学习和转发帧的流程
+
+![配图](/images/computer-networks/18420ee92639c0f5234321d7688629767d60ad6b40c2a72ff348b3d98bac1067.webp)
+
+以下是自学习过程，一开始交换机是比较笨的
+
+
+
 
