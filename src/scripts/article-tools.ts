@@ -1,13 +1,66 @@
 import type { createEditor } from "./markdown-editor";
 import { composer, DraftError } from "./drafts";
 import { forgetEdit, localEdit, rememberEdit } from "./edit-drafts";
-import { localPost, remember, watchDeployment } from "./local-posts";
+import {
+  localPost,
+  remember,
+  rememberDeletion,
+  removeLocalPost,
+  watchDeployment,
+} from "./local-posts";
 
-type Source = { path: string; body: string; header: string };
+type Source = {
+  path: string;
+  body: string;
+  header: string;
+  description?: string;
+  tags?: string[];
+};
+type StoredEdit = NonNullable<Awaited<ReturnType<typeof localEdit>>>;
 // Compose pages autosave to the shared draft box: shortly after typing stops,
 // or at least every 15 seconds while typing continues.
 const AUTOSAVE_IDLE = 2000;
 const AUTOSAVE_MAX_WAIT = 15000;
+function headerWithMeta(
+  header: string,
+  updates: { description?: string; tags?: string[] }
+) {
+  const lines = header.match(/[^\n]*\n|[^\n]+$/g) ?? [header];
+  if (
+    lines.length < 3 ||
+    lines[0].trim() !== "---" ||
+    lines[lines.length - 1].trim() !== "---"
+  )
+    return header;
+  const fields: [string | null, string[]][] = [];
+  for (const line of lines.slice(1, -1)) {
+    const match = /^([A-Za-z_][A-Za-z0-9_-]*):/.exec(line);
+    if (match) fields.push([match[1], [line]]);
+    else if (fields.length) fields[fields.length - 1][1].push(line);
+    else fields.push([null, [line]]);
+  }
+  const replacements: Record<string, string> = {};
+  if (updates.description !== undefined)
+    replacements.description =
+      "description: " + JSON.stringify(updates.description) + "\n";
+  if (updates.tags !== undefined)
+    replacements.tags = "tags: " + JSON.stringify(updates.tags) + "\n";
+  const output: string[] = [];
+  const seen = new Set<string>();
+  for (const [key, block] of fields) {
+    if (key && Object.hasOwn(replacements, key)) {
+      if (!seen.has(key)) {
+        output.push(replacements[key]);
+        seen.add(key);
+      }
+    } else output.push(...block);
+  }
+  for (const key of ["description", "tags"]) {
+    if (Object.hasOwn(replacements, key) && !seen.has(key))
+      output.push(replacements[key]);
+  }
+  return lines[0] + output.join("") + lines[lines.length - 1];
+}
 function anchorFor(article: HTMLElement) {
   const items = (root: HTMLElement) =>
     Array.from(root.querySelectorAll("h1,h2,h3,h4,h5,h6,p,li,img,pre"));
@@ -45,9 +98,14 @@ export function initArticleEditor(root: HTMLElement) {
   const toggle = button("toggle"),
     save = button("save"),
     photo = button("photo"),
-    discard = button("discard");
+    discard = button("discard"),
+    remove = button("delete");
+  const metaBox = root.querySelector<HTMLElement>("[data-meta]")!;
+  const descriptionInput =
+    root.querySelector<HTMLTextAreaElement>("[data-description]")!;
+  const tagsInput = root.querySelector<HTMLInputElement>("[data-tags]")!;
   const bar = root.querySelector<HTMLElement>(".bar")!;
-  const picker = root.querySelector("input")!;
+  const picker = root.querySelector<HTMLInputElement>('input[type="file"]')!;
   const status = root.querySelector("p")!;
   let source: Source;
   let session: ReturnType<typeof createEditor> | undefined;
@@ -67,7 +125,40 @@ export function initArticleEditor(root: HTMLElement) {
   let localSavedRevision = 0;
   // Body that the next publish must use as `original` for the version check.
   let original = "";
+  let originalHeader = "";
+  let originalDescription = "";
+  let originalTags: string[] = [];
   const writingLabel = () => document.querySelector("[data-writing]")!;
+  const tagsEqual = (a: string[], b: string[]) =>
+    a.length === b.length && a.every((tag, index) => tag === b[index]);
+  const readTags = (value: string) =>
+    Array.from(
+      new Set(
+        value
+          .split(/[,，]/)
+          .map(tag => tag.trim())
+          .filter(Boolean)
+      )
+    );
+  const readMeta = () => ({
+    description: descriptionInput.value.trim(),
+    tags: readTags(tagsInput.value),
+  });
+  const setMetaBaseline = (description: string, tags: string[]) => {
+    originalDescription = description;
+    originalTags = [...tags];
+    descriptionInput.value = description;
+    tagsInput.value = tags.join(", ");
+  };
+  const draftIsRedundant = (
+    draft: StoredEdit,
+    body: string,
+    description: string,
+    tags: string[]
+  ) =>
+    draft.body === body &&
+    (draft.description === undefined ||
+      (draft.description === description && tagsEqual(draft.tags ?? [], tags)));
   const say = (text: string, delay = 4500) => {
     clearTimeout(timer);
     status.textContent = text;
@@ -89,6 +180,7 @@ export function initArticleEditor(root: HTMLElement) {
     for (const b of root.querySelectorAll("button")) b.disabled = value;
     save.disabled = value || (!dirty && !writing);
     if (writing) writing.fields.inert = value;
+    else metaBox.inert = value;
     mount.inert = value;
     if (!value && writing && dirty && !autoStopped && !published)
       scheduleAuto();
@@ -182,8 +274,13 @@ export function initArticleEditor(root: HTMLElement) {
     if (writing || !session || busy || !dirty || signal.aborted) return;
     const seq = revision;
     const body = session.serialize();
-    if (body === original) {
-      // Editing back to the published body leaves nothing recoverable to keep.
+    const meta = readMeta();
+    if (
+      body === original &&
+      meta.description === originalDescription &&
+      tagsEqual(meta.tags, originalTags)
+    ) {
+      // Editing back to the published values leaves nothing recoverable to keep.
       const removed = await forgetEdit(root.dataset.id!);
       if (signal.aborted || seq !== revision) return;
       if (!removed) {
@@ -195,11 +292,18 @@ export function initArticleEditor(root: HTMLElement) {
       firstDirty = 0;
       save.disabled = true;
       discard.hidden = true;
+      descriptionInput.value = meta.description;
+      tagsInput.value = meta.tags.join(", ");
       return;
     }
     const saved = await rememberEdit(root.dataset.id!, {
       base: original,
+      baseHeader: originalHeader,
+      baseDescription: originalDescription,
+      baseTags: [...originalTags],
       body,
+      description: meta.description,
+      tags: meta.tags,
       images: session.images(),
       time: Date.now(),
     });
@@ -272,6 +376,7 @@ export function initArticleEditor(root: HTMLElement) {
     root.toggleAttribute("data-editing", on);
     photo.hidden = bar.hidden = !on;
     if (!writing) discard.hidden = !on || !dirty;
+    if (!writing) metaBox.hidden = !on;
     keyboard();
     if (!on && dirty) say("正在预览未保存的草稿，重新编辑可发布。");
   };
@@ -323,22 +428,55 @@ export function initArticleEditor(root: HTMLElement) {
         throw new Error("加载失败，请刷新并确认登录状态。");
       source = await response.json();
       if (signal.aborted) return;
-      if (cached) source.body = cached.body;
+      if (cached) {
+        source.body = cached.body;
+        if (cached.source) source.header = cached.source.header;
+        if (cached.meta) {
+          source.description = cached.meta.description;
+          source.tags = cached.meta.tags;
+        }
+      }
       original = source.body;
+      originalHeader = source.header;
       const folder = source.path.slice("src/content/posts/".length, -3);
-      const draft = stored && stored.body !== source.body ? stored : undefined;
+      const deployedDescription = source.description ?? "";
+      const deployedTags = source.tags ?? [];
+      const draft =
+        stored &&
+        !draftIsRedundant(
+          stored,
+          source.body,
+          deployedDescription,
+          deployedTags
+        )
+          ? stored
+          : undefined;
       if (stored && !draft) void forgetEdit(root.dataset.id!);
       if (draft) {
         // Send the body this local draft started from, not the newer deployed
         // body, so publishing a stale draft is rejected by the version check.
         original = draft.base;
+        originalHeader = draft.baseHeader ?? source.header;
+        originalDescription = draft.baseDescription ?? deployedDescription;
+        originalTags = [...(draft.baseTags ?? deployedTags)];
+        descriptionInput.value = draft.description ?? originalDescription;
+        tagsInput.value = (draft.tags ?? originalTags).join(", ");
+        const compatible =
+          draft.base === source.body &&
+          (draft.baseHeader === undefined ||
+            draft.baseHeader === source.header) &&
+          (draft.baseDescription === undefined ||
+            draft.baseDescription === deployedDescription) &&
+          (draft.baseTags === undefined ||
+            tagsEqual(draft.baseTags, deployedTags));
         session = module.createEditor(
           mount,
           draft.body,
           folder,
           changed,
           insert,
-          { ...(cached?.images ?? {}), ...draft.images }
+          { ...(cached?.images ?? {}), ...draft.images },
+          true
         );
         if (cached) session.markPublished(Object.keys(cached.images ?? {}));
         dirty = true;
@@ -348,20 +486,22 @@ export function initArticleEditor(root: HTMLElement) {
         save.hidden = !available;
         mode(true);
         say(
-          draft.base === source.body
+          compatible
             ? "已恢复上次未保存的修改，可继续编辑并发布。"
             : "已恢复本机旧草稿，但线上正文已有更新；请先导出备份，再点右侧垃圾桶放弃草稿并刷新核对。",
           0
         );
         return;
       }
+      setMetaBaseline(deployedDescription, deployedTags);
       session = module.createEditor(
         mount,
         source.body,
         folder,
         changed,
         insert,
-        cached?.images
+        cached?.images,
+        true
       );
       if (cached) session.markPublished();
       save.hidden = !available;
@@ -384,6 +524,10 @@ export function initArticleEditor(root: HTMLElement) {
     picker.click();
   };
   picker.onchange = () => void insert(Array.from(picker.files ?? []), position);
+  if (!writing) {
+    descriptionInput.addEventListener("input", changed, { signal });
+    tagsInput.addEventListener("input", changed, { signal });
+  }
   discard.onclick = async () => {
     if (writing || !session || busy || !dirty) return;
     if (!confirm("放弃尚未发布的修改，恢复为最近一次保存或发布的版本？"))
@@ -402,6 +546,61 @@ export function initArticleEditor(root: HTMLElement) {
     lock(false);
     say("无法清除本机草稿，请稍后重试。", 8000);
   };
+  remove.onclick = async () => {
+    if (writing || !session || busy) return;
+    const title =
+      document.querySelector("main h1")?.textContent?.trim() || "这篇文章";
+    if (
+      !confirm(
+        "确定删除《" +
+          title +
+          "》吗？删除后文章会从网站移除，无法恢复，未发布的修改也会丢失。"
+      )
+    )
+      return;
+    clearTimeout(localTimer);
+    lock(true);
+    say("正在删除文章…", 0);
+    try {
+      const result = await fetch("/_access/edit", {
+        method: "POST",
+        redirect: "error",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "delete_post",
+          id: root.dataset.id,
+          original,
+          originalHeader,
+        }),
+      });
+      if (result.ok) {
+        dirty = false;
+        firstDirty = 0;
+        localSavedRevision = revision;
+        await Promise.all([
+          forgetEdit(root.dataset.id!),
+          removeLocalPost(root.dataset.id!),
+          rememberDeletion(root.dataset.id!),
+        ]);
+        location.href = "/";
+        return;
+      }
+      const messages: Record<number, string> = {
+        400: "删除请求格式有误，请刷新后重试。",
+        401: "登录已过期，请重新登录后再删除。",
+        403: "没有删除权限，请重新登录。",
+        404: "文章已不存在，请刷新核对。",
+        409: "文章版本已变化，请先导出备份，刷新核对后再删除。",
+        413: "内容过大，无法删除。",
+        429: "有人正在保存或发布，请稍后再删除。",
+      };
+      say(messages[result.status] ?? "删除服务不可用，请稍后重试。", 8000);
+    } catch {
+      say("未确认删除结果，请刷新首页核对后再试。", 8000);
+    } finally {
+      lock(false);
+    }
+  };
   button("bold").onclick = () =>
     session?.editor.chain().focus().toggleBold().run();
   button("heading").onclick = () =>
@@ -412,13 +611,19 @@ export function initArticleEditor(root: HTMLElement) {
     link.download = writing
       ? writing.id + ".md"
       : source.path.split("/").pop()!;
+    let header = writing?.exportHeader() ?? source.header;
+    if (!writing) {
+      const meta = readMeta();
+      const updates: { description?: string; tags?: string[] } = {};
+      if (meta.description !== originalDescription)
+        updates.description = meta.description;
+      if (!tagsEqual(meta.tags, originalTags)) updates.tags = meta.tags;
+      header = headerWithMeta(header, updates);
+    }
     link.href = URL.createObjectURL(
-      new Blob(
-        [writing?.exportHeader() ?? source.header, session!.exportText()],
-        {
-          type: "text/markdown",
-        }
-      )
+      new Blob([header, session!.exportText()], {
+        type: "text/markdown",
+      })
     );
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
@@ -461,7 +666,10 @@ export function initArticleEditor(root: HTMLElement) {
       say("正文不能为空。");
       return;
     }
-    if (body === original) {
+    const meta = readMeta();
+    const changeDescription = meta.description !== originalDescription;
+    const changeTags = !tagsEqual(meta.tags, originalTags);
+    if (body === original && !changeDescription && !changeTags) {
       dirty = false;
       localSavedRevision = revision;
       firstDirty = 0;
@@ -469,6 +677,8 @@ export function initArticleEditor(root: HTMLElement) {
       discard.hidden = true;
       clearTimeout(localTimer);
       void forgetEdit(root.dataset.id!);
+      descriptionInput.value = meta.description;
+      tagsInput.value = meta.tags.join(", ");
       say("正文未修改。");
       return;
     }
@@ -476,21 +686,30 @@ export function initArticleEditor(root: HTMLElement) {
     clearTimeout(localTimer);
     say("正在提交文章和图片…", 0);
     try {
+      const payload: Record<string, unknown> = {
+        id: root.dataset.id,
+        original,
+        originalHeader,
+        body,
+        images: session.images(),
+        returnHeader: true,
+      };
+      if (changeDescription) payload.description = meta.description;
+      if (changeTags) payload.tags = meta.tags;
       const result = await fetch("/_access/edit", {
         method: "POST",
         redirect: "error",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          id: root.dataset.id,
-          original,
-          body,
-          images: session.images(),
-        }),
+        body: JSON.stringify(payload),
       });
-      if (result.status === 204) {
+      if (result.ok) {
+        let returnedHeader = source.header;
+        const info = await result.json().catch(() => null);
+        if (info && typeof info.header === "string")
+          returnedHeader = info.header;
         const cached = await remember({
           id: root.dataset.id!,
-          source: { path: source.path, header: source.header },
+          source: { path: source.path, header: returnedHeader },
           title: document.querySelector("main h1")!.textContent!.trim(),
           description: session.editor
             .getText()
@@ -501,6 +720,7 @@ export function initArticleEditor(root: HTMLElement) {
           created: false,
           body,
           images: session.previewImages(),
+          meta: { description: meta.description, tags: meta.tags },
         });
         session.markPublished();
         dirty = false;
@@ -508,7 +728,15 @@ export function initArticleEditor(root: HTMLElement) {
         localSavedRevision = revision;
         firstDirty = 0;
         original = body;
+        originalHeader = returnedHeader;
+        originalDescription = meta.description;
+        originalTags = [...meta.tags];
+        descriptionInput.value = meta.description;
+        tagsInput.value = meta.tags.join(", ");
         source.body = body;
+        source.header = returnedHeader;
+        source.description = meta.description;
+        source.tags = [...meta.tags];
         void forgetEdit(root.dataset.id!);
         mode(false);
         say(
@@ -518,11 +746,11 @@ export function initArticleEditor(root: HTMLElement) {
         );
       } else {
         const messages: Record<number, string> = {
-          400: "图片或正文格式有误，请检查后重试。",
+          400: "图片、简介或标签格式有误，请检查后重试。",
           401: "登录已过期，请先导出备份。",
           403: "没有发布权限，请重新登录。",
           409: "文章版本已变化，请先导出备份，再点右侧垃圾桶放弃草稿并刷新核对。",
-          413: "内容过大，请减少图片数量。",
+          413: "本次新增图片总量过大，请先发布一部分，再继续添加。",
           429: "正在发布其他文章，请稍后再试。",
         };
         say(messages[result.status] ?? "发布服务不可用，请导出备份。", 8000);
@@ -549,6 +777,25 @@ export function initArticleEditor(root: HTMLElement) {
         if (cached) {
           if (!cached.source) return;
           source = { ...cached.source, body: cached.body };
+          if (cached.meta) {
+            source.description = cached.meta.description;
+            source.tags = cached.meta.tags;
+          } else {
+            // Previews saved before metadata became editable have no meta yet.
+            try {
+              const response = await fetch(
+                "/edit-source/" + root.dataset.id + ".json",
+                { cache: "no-store", signal }
+              );
+              if (response.ok && !response.redirected) {
+                const info = await response.json();
+                source.description = info.description ?? "";
+                source.tags = info.tags ?? [];
+              }
+            } catch {
+              /* Offline preview: keep existing header when metadata is untouched. */
+            }
+          }
         } else {
           // A local edit draft can outlive the 24-hour local preview cache.
           const response = await fetch(
@@ -562,31 +809,66 @@ export function initArticleEditor(root: HTMLElement) {
           source = await response.json();
           if (signal.aborted) return;
         }
+        if (signal.aborted) return;
         original = source.body;
+        originalHeader = source.header;
         const folder = source.path.slice("src/content/posts/".length, -3);
+        const deployedDescription = source.description ?? "";
+        const deployedTags = source.tags ?? [];
         const draft =
-          stored && stored.body !== source.body ? stored : undefined;
+          stored &&
+          !draftIsRedundant(
+            stored,
+            source.body,
+            deployedDescription,
+            deployedTags
+          )
+            ? stored
+            : undefined;
         if (stored && !draft) void forgetEdit(root.dataset.id!);
         if (!cached && !draft) return;
         let images = cached?.images ?? {};
         if (draft) images = { ...(cached?.images ?? {}), ...draft.images };
         const body = draft?.body ?? cached!.body;
-        session = createEditor(mount, body, folder, changed, insert, images);
+        session = createEditor(
+          mount,
+          body,
+          folder,
+          changed,
+          insert,
+          images,
+          true
+        );
         // Photos from the local preview cache were already submitted; only the
         // draft's own new photos still need to be published.
         if (cached) session.markPublished(Object.keys(cached.images ?? {}));
         if (draft) {
           original = draft.base;
+          originalHeader = draft.baseHeader ?? source.header;
+          originalDescription = draft.baseDescription ?? deployedDescription;
+          originalTags = [...(draft.baseTags ?? deployedTags)];
+          descriptionInput.value = draft.description ?? originalDescription;
+          tagsInput.value = (draft.tags ?? originalTags).join(", ");
           dirty = true;
           revision = 0;
           localSavedRevision = 0;
           firstDirty = 0;
+        } else {
+          setMetaBaseline(deployedDescription, deployedTags);
         }
         if (cached) published = true;
         if (draft) {
+          const compatible =
+            draft.base === source.body &&
+            (draft.baseHeader === undefined ||
+              draft.baseHeader === source.header) &&
+            (draft.baseDescription === undefined ||
+              draft.baseDescription === deployedDescription) &&
+            (draft.baseTags === undefined ||
+              tagsEqual(draft.baseTags, deployedTags));
           mode(true);
           say(
-            draft.base === source.body
+            compatible
               ? "已恢复上次未保存的修改，可继续编辑并发布。"
               : "已恢复本机旧草稿，但线上正文已有更新；请先导出备份，再点右侧垃圾桶放弃草稿并刷新核对。",
             0

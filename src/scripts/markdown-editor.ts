@@ -64,6 +64,9 @@ function loadBlocks(editor: Editor, body: string) {
 }
 
 const limit = 6 * 1024 * 1024;
+// Keep in sync with EDIT_IMAGE_BUDGET in deploy/access-server.py. Existing
+// article edits do not cap the number of photos, only their submitted size.
+const EDIT_IMAGE_BUDGET = 128 * 1024 * 1024;
 async function preparePhoto(file: File) {
   // The login page's image policy permits data URLs, but not blob URLs.
   const photo = new Image();
@@ -108,7 +111,8 @@ export function createEditor(
   folder: string,
   changed: () => void,
   addFiles: (files: File[], pos: number) => void,
-  images: Record<string, string> = {}
+  images: Record<string, string> = {},
+  unlimitedImages = false
 ) {
   const photos = new Map<string, string>();
   for (const [name, encoded] of Object.entries(images)) {
@@ -218,7 +222,8 @@ export function createEditor(
     async insert(files: File[], pos: number) {
       if (editor.state.doc.resolve(pos).parent.type.spec.code)
         throw new Error("请在代码块外点击图片插入位置。");
-      if (files.length > 8) throw new Error("一次最多选择 8 张图片。");
+      if (!unlimitedImages && files.length > 8)
+        throw new Error("一次最多选择 8 张图片。");
       const refs = active();
       const nodes = [];
       for (const file of files) {
@@ -228,15 +233,20 @@ export function createEditor(
         if (!published.has(src)) refs.add(src);
         nodes.push({ type: "image", attrs: { src, alt: "配图" } });
       }
+      const total = [...refs].reduce(
+        (n, path) => n + photos.get(path)!.split(",")[1].length,
+        0
+      );
       if (
-        refs.size > 8 ||
-        [...refs].reduce(
-          (n, path) => n + photos.get(path)!.split(",")[1].length,
-          0
-        ) >
-          (limit * 4) / 3
+        unlimitedImages
+          ? total > EDIT_IMAGE_BUDGET
+          : refs.size > 8 || total > (limit * 4) / 3
       )
-        throw new Error("每次发布最多 8 张新图片，处理后合计不超过 6 MB。");
+        throw new Error(
+          unlimitedImages
+            ? "本次新增图片总量过大，请先发布一部分，再继续添加。"
+            : "每次发布最多 8 张新图片，处理后合计不超过 6 MB。"
+        );
       if (editor.isDestroyed) return;
       // An image selection is one undo step, even after rapid pastes.
       editor.view.dispatch(closeHistory(editor.state.tr));

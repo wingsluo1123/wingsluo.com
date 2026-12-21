@@ -7,7 +7,12 @@ export type LocalEdit = {
   // The article body this edit started from. It is sent as `original` so the
   // server's version check still rejects stale local drafts.
   base: string;
+  baseHeader?: string;
+  baseDescription?: string;
+  baseTags?: string[];
   body: string;
+  description?: string;
+  tags?: string[];
   images: Record<string, string>;
   time: number;
 };

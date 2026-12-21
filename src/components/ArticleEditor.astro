@@ -8,6 +8,25 @@ const { id, compose = false } = Astro.props;
   data-compose={compose ? "" : undefined}
   data-pagefind-ignore
 >
+  <div hidden data-meta class="meta">
+    <label
+      >简介<textarea
+        data-description
+        maxlength="500"
+        rows="2"
+        placeholder="文章简介，可留空"></textarea></label
+    >
+    <label
+      >标签<input
+        data-tags
+        maxlength="400"
+        placeholder="用逗号分隔，可选"
+      /></label
+    >
+    <div class="meta-actions">
+      <button type="button" data-delete>删除文章</button>
+    </div>
+  </div>
   <div hidden data-document class="app-prose max-w-app w-full"></div>
   <input type="file" hidden multiple accept="image/*" aria-label="本机图片" />
   <div class="tools">
@@ -244,6 +263,63 @@ const { id, compose = false } = Astro.props;
   }
   [data-document] :global(table) {
     table-layout: fixed;
+  }
+  .meta {
+    display: grid;
+    gap: 0.7rem;
+    margin-bottom: 1.5rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    font-size: 0.9rem;
+  }
+  .meta label {
+    display: grid;
+    gap: 0.3rem;
+    color: var(--muted-foreground);
+    line-height: 1.5;
+  }
+  .meta input,
+  .meta textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 0.45rem 0.6rem;
+    color: var(--foreground);
+    font-size: 1rem;
+    line-height: 1.55;
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+  }
+  .meta textarea {
+    resize: vertical;
+  }
+  .meta input:focus,
+  .meta textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  .meta-actions {
+    display: flex;
+    justify-content: flex-end;
+  }
+  button[data-delete] {
+    display: inline-flex;
+    align-items: center;
+    width: auto;
+    height: auto;
+    padding: 0.3rem 0.7rem;
+    color: #dc2626;
+    font-size: 0.85rem;
+    background: transparent;
+    border: 1px solid currentColor;
+    border-radius: 0.5rem;
+  }
+  button[data-delete]:enabled:hover,
+  button[data-delete]:focus-visible {
+    color: #b91c1c;
+    background: #dc262614;
   }
   :global(main:has(article-editor[data-active]) :is(.toc-side, .post-fab)) {
     display: none;

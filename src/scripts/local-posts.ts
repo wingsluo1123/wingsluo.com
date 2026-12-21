@@ -1,4 +1,4 @@
-import { clear, createStore, get, keys, set } from "idb-keyval";
+import { clear, createStore, del, get, keys, set } from "idb-keyval";
 import { clearEdits } from "./edit-drafts";
 
 type Post = {
@@ -10,9 +10,11 @@ type Post = {
   url: string;
   created: boolean;
   source?: { path: string; header: string };
+  meta?: { description: string; tags: string[] };
 };
 type Copy = Post & { time: number };
 const store = createStore("wingsluo-published", "posts");
+const deletedStore = createStore("wingsluo-deleted", "posts");
 const lifetime = 24 * 60 * 60 * 1000;
 export const previewUrl = (id: string) =>
   "/preview/?id=" + encodeURIComponent(id);
@@ -38,6 +40,101 @@ export async function localPost(id: string) {
     if (post) await forget(post);
   } catch {
     /* Browsing static pages also works with storage disabled. */
+  }
+}
+
+export async function removeLocalPost(id: string) {
+  try {
+    await del(id, store);
+  } catch {
+    /* A missing local preview must not block the operation. */
+  }
+}
+
+function changedLocally() {
+  try {
+    localStorage.setItem("wingsluo-post-change", String(Date.now()));
+  } catch {
+    /* IndexedDB may still be available. */
+  }
+}
+
+// A deletion is hidden immediately on pages that still contain the old static
+// card. The marker is removed once the deployed edit-source is gone.
+export async function rememberDeletion(id: string) {
+  try {
+    await set(id, { time: Date.now() }, deletedStore);
+    changedLocally();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+type Deletion = { time: number };
+
+async function currentDeletion(id: string) {
+  try {
+    const record = await get<Deletion>(id, deletedStore);
+    if (!record) return;
+    if (Date.now() - record.time < lifetime) return record;
+    await del(id, deletedStore);
+  } catch {
+    /* Storage disabled. */
+  }
+}
+
+async function forgetDeletion(id: string, time: number) {
+  try {
+    const record = await get<Deletion>(id, deletedStore);
+    if (record?.time === time) await del(id, deletedStore);
+  } catch {
+    /* Keep hiding the card until the marker expires. */
+  }
+}
+
+function watchDeletion(id: string, record: Deletion, signal: AbortSignal) {
+  let timer: number;
+  async function check() {
+    if (signal.aborted) return;
+    try {
+      if (!document.hidden) {
+        const current = await get<Deletion>(id, deletedStore);
+        if (!current || current.time !== record.time) return;
+        const response = await fetch(
+          "/edit-source/" + encodeURIComponent(id) + ".json",
+          { cache: "no-store", redirect: "error", signal }
+        );
+        if (response.status === 404) {
+          await forgetDeletion(id, record.time);
+          if (!signal.aborted) location.reload();
+          return;
+        }
+      }
+    } catch {
+      /* Deployment or network not ready; keep the local card hidden. */
+    }
+    if (!signal.aborted && Date.now() - record.time < lifetime) {
+      timer = window.setTimeout(check, 15000);
+    }
+  }
+  signal.addEventListener("abort", () => clearTimeout(timer), { once: true });
+  void check();
+}
+
+export async function hideDeletedCards(signal: AbortSignal) {
+  const ids = await keys<string>(deletedStore).catch(() => []);
+  for (const id of ids) {
+    if (signal.aborted) return;
+    const record = await currentDeletion(id);
+    if (!record) continue;
+    for (const item of document.querySelectorAll<HTMLElement>(
+      "[data-card-id]"
+    )) {
+      if (item.dataset.cardId === id) item.hidden = true;
+    }
+    void removeLocalPost(id);
+    watchDeletion(id, record, signal);
   }
 }
 
@@ -114,9 +211,14 @@ export async function showLocalPosts(
     { signal }
   );
   const template = section.querySelector("template")!;
+  void hideDeletedCards(signal);
+  const deletedIds = new Set<string>();
+  for (const id of await keys<string>(deletedStore).catch(() => [])) {
+    if (await currentDeletion(id)) deletedIds.add(id);
+  }
   const ids = await keys<string>(store).catch(() => []);
   const copies = (await Promise.all(ids.map(localPost))).filter(
-    (p): p is Copy => !!p
+    (p): p is Copy => !!p && !deletedIds.has(p.id)
   );
   if (signal.aborted) return;
   for (const post of copies.sort((a, b) => b.time - a.time)) {
@@ -152,8 +254,20 @@ document.addEventListener("submit", event => {
     form.getAttribute("action") === "/_access/logout"
   ) {
     event.preventDefault();
-    void Promise.all([clear(store).catch(() => {}), clearEdits()]).finally(() =>
-      form.submit()
-    );
+    void Promise.all([
+      clear(store).catch(() => {}),
+      clearEdits(),
+      clear(deletedStore).catch(() => {}),
+    ]).finally(() => form.submit());
   }
+});
+
+let deletionController: AbortController | undefined;
+document.addEventListener("astro:before-swap", () =>
+  deletionController?.abort()
+);
+document.addEventListener("astro:page-load", () => {
+  deletionController?.abort();
+  deletionController = new AbortController();
+  void hideDeletedCards(deletionController.signal);
 });

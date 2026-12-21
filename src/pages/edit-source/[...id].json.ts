@@ -5,10 +5,21 @@ import { getSortedPosts } from "@/utils/getSortedPosts";
 export async function getStaticPaths() {
   return getSortedPosts(await getCollection("posts"))
     .filter(p => !p.data.hideEditPost && p.filePath?.endsWith(".md"))
-    .map(p => ({ params: { id: p.id }, props: { path: p.filePath! } }));
+    .map(p => ({
+      params: { id: p.id },
+      props: {
+        path: p.filePath!,
+        description: p.data.description ?? "",
+        tags: p.data.tags ?? [],
+      },
+    }));
 }
 
-export async function GET({ props }: { props: { path: string } }) {
+export async function GET({
+  props,
+}: {
+  props: { path: string; description: string; tags: string[] };
+}) {
   const raw = (await readFile(props.path, "utf8")).replaceAll("\r\n", "\n");
   const header = raw.match(/^---\n[\s\S]*?\n---[ \t]*\n/)?.[0];
   if (!header) throw new Error("Invalid frontmatter in " + props.path);
@@ -16,5 +27,7 @@ export async function GET({ props }: { props: { path: string } }) {
     path: props.path,
     header,
     body: raw.slice(header.length),
+    description: props.description,
+    tags: props.tags,
   });
 }
