@@ -1,3 +1,4 @@
+import { remember, previewUrl } from "./local-posts";
 type Fields = { title: string; tags: string; description: string };
 type Draft = Fields & {
   body: string;
@@ -109,17 +110,32 @@ export function composer() {
       result.hidden = false;
       result.querySelector("h2")!.textContent = info.title;
       const link = result.querySelector<HTMLAnchorElement>("[data-post]")!;
-      link.href = "/posts/" + id + "/";
+      const url = "/posts/" + id + "/";
+      const cached = await remember({
+        id,
+        title: info.title,
+        description: info.description,
+        body,
+        images,
+        url,
+        created: true,
+      });
+      if (cached) {
+        link.href = previewUrl(id);
+        link.hidden = false;
+        result.querySelector("p")!.textContent = "已提交，可在本机立即查看。";
+      }
       history.replaceState(history.state, "", "/write/");
       window.scrollTo(0, 0);
       const check = async () => {
         if (!result.isConnected) return;
-        const response = await fetch(link.href, {
+        const response = await fetch(url, {
           method: "HEAD",
           cache: "no-store",
         }).catch(() => null);
         if (response?.ok && !response.redirected) {
           result.querySelector("p")!.textContent = "已发布。";
+          link.href = url;
           link.hidden = false;
         } else if (result.isConnected) window.setTimeout(check, 15000);
       };

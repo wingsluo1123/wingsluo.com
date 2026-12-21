@@ -1,5 +1,6 @@
 import type { createEditor } from "./markdown-editor";
 import { composer } from "./drafts";
+import { localPost, remember, watchDeployment } from "./local-posts";
 
 type Source = { path: string; body: string; header: string };
 function anchorFor(article: HTMLElement) {
@@ -149,7 +150,7 @@ export function initArticleEditor(root: HTMLElement) {
         say("");
         return;
       }
-      const [module, response, available] = await Promise.all([
+      const [module, response, available, cached] = await Promise.all([
         import("./markdown-editor"),
         fetch("/edit-source/" + root.dataset.id + ".json", {
           cache: "no-store",
@@ -162,18 +163,22 @@ export function initArticleEditor(root: HTMLElement) {
         })
           .then(r => r.status === 204)
           .catch(() => false),
+        localPost(root.dataset.id!),
       ]);
       if (!response.ok || response.redirected)
         throw new Error("加载失败，请刷新并确认登录状态。");
       source = await response.json();
       if (signal.aborted) return;
+      if (cached) source.body = cached.body;
       session = module.createEditor(
         mount,
         source.body,
         source.path.slice("src/content/posts/".length, -3),
         changed,
-        insert
+        insert,
+        cached?.images
       );
+      if (cached) session.markPublished();
       save.hidden = !available;
       mode(true);
       say(available ? "" : "发布服务不可用，请导出 Markdown 保存修改。");
@@ -267,12 +272,30 @@ export function initArticleEditor(root: HTMLElement) {
         }),
       });
       if (result.status === 204) {
+        const cached = await remember({
+          id: root.dataset.id!,
+          source: { path: source.path, header: source.header },
+          title: document.querySelector("main h1")!.textContent!.trim(),
+          description: session.editor
+            .getText()
+            .replace(/\s+/g, " ")
+            .trim()
+            .slice(0, 120),
+          url: location.pathname,
+          created: false,
+          body,
+          images: session.previewImages(),
+        });
         session.markPublished();
         dirty = false;
         published = true;
         source.body = body;
         mode(false);
-        say("已提交，网站构建完成后会更新。");
+        say(
+          cached
+            ? "已提交，首页已显示本机版本。"
+            : "已提交，本机存储不可用，请等待部署。"
+        );
       } else {
         const messages: Record<number, string> = {
           400: "图片或正文格式有误，请检查后重试。",
@@ -293,6 +316,36 @@ export function initArticleEditor(root: HTMLElement) {
   if (writing) {
     button("draft").onclick = () => submitNew(false);
     toggle.click();
+  } else {
+    void localPost(root.dataset.id!).then(async cached => {
+      if (!cached || signal.aborted || busy || session) return;
+      lock(true);
+      try {
+        const { createEditor } = await import("./markdown-editor");
+        if (signal.aborted) return;
+        if (!cached.source) return;
+        source = { ...cached.source, body: cached.body };
+        session = createEditor(
+          mount,
+          cached.body,
+          cached.id,
+          changed,
+          insert,
+          cached.images
+        );
+        session.markPublished();
+        published = true;
+        mode(false);
+        say("本机预览 · 正在同步");
+        watchDeployment(cached, signal, () => {
+          if (!dirty && !editing && !busy) location.reload();
+        });
+      } catch {
+        if (!signal.aborted) say("无法加载本机预览，请等待部署。");
+      } finally {
+        lock(false);
+      }
+    });
   }
   window.addEventListener(
     "beforeunload",

@@ -1,0 +1,79 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+---
+
+<Layout title="本机预览">
+  <Header />
+  <main id="main-content" class="app-layout my-8">
+    <a href="/" class="text-accent hover:underline">← 返回首页</a>
+    <local-preview class="mt-8 block">
+      <h1 class="text-accent text-3xl font-bold"></h1>
+      <p class="text-muted-foreground my-4 text-sm" role="status">
+        正在读取本机副本…
+      </p>
+      <article class="app-prose max-w-app w-full"></article>
+    </local-preview>
+  </main>
+  <Footer />
+</Layout>
+<script>
+  import { localPost, watchDeployment } from "@/scripts/local-posts";
+  if (!customElements.get("local-preview"))
+    customElements.define(
+      "local-preview",
+      class extends HTMLElement {
+        controller = new AbortController();
+        destroyEditor?: () => void;
+        async connectedCallback() {
+          const id = new URLSearchParams(location.search).get("id") ?? "";
+          const status = this.querySelector("p")!;
+          if (!/^post-[0-9a-f]{16}$/.test(id)) {
+            status.textContent = "没有找到这篇文章。";
+            return;
+          }
+          const post = await localPost(id);
+          if (!this.isConnected) return;
+          const url = "/posts/" + id + "/";
+          if (!post) {
+            const response = await fetch(url, {
+              method: "HEAD",
+              cache: "no-store",
+            }).catch(() => null);
+            if (this.isConnected && response?.ok && !response.redirected)
+              location.replace(url);
+            else
+              status.textContent =
+                "此浏览器没有本机副本，请在部署完成后从首页打开。";
+            return;
+          }
+          this.querySelector("h1")!.textContent = post.title;
+          status.textContent = "本机预览 · 部署完成后自动打开正式文章";
+          watchDeployment(post, this.controller.signal, () =>
+            location.replace(url)
+          );
+          try {
+            const { createEditor } = await import("@/scripts/markdown-editor");
+            if (!this.isConnected) return;
+            const { editor } = createEditor(
+              this.querySelector("article")!,
+              post.body,
+              id,
+              () => {},
+              () => {},
+              post.images
+            );
+            editor.setEditable(false, false);
+            this.destroyEditor = () => editor.destroy();
+          } catch {
+            this.querySelector("article")!.textContent = post.body;
+          }
+        }
+        disconnectedCallback() {
+          this.controller.abort();
+          this.destroyEditor?.();
+        }
+      }
+    );
+</script>

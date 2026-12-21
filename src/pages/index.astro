@@ -66,6 +66,20 @@ const homePath = getRelativeLocaleUrl(locale, "");
       }
     </section>
 
+    <section hidden id="local-posts" class="border-border border-b pt-10 pb-4">
+      <h2 class="text-2xl font-semibold">刚刚提交</h2>
+      <ul></ul>
+      <template>
+        <li class="my-6">
+          <a
+            class="text-accent inline-block text-lg font-medium hover:underline"
+          ></a>
+          <time class="text-muted-foreground my-1 block text-sm"></time>
+          <p></p>
+        </li>
+      </template>
+    </section>
+
     {
       featuredPosts.length > 0 && (
         <section
@@ -130,7 +144,15 @@ const homePath = getRelativeLocaleUrl(locale, "");
 </Layout>
 
 <script>
+  import { showLocalPosts } from "@/scripts/local-posts";
+  let controller: AbortController | undefined;
+  document.addEventListener("astro:before-swap", () => controller?.abort());
   document.addEventListener("astro:page-load", () => {
+    const section = document.getElementById("local-posts");
+    if (section) {
+      controller = new AbortController();
+      void showLocalPosts(section, controller.signal);
+    }
     const indexLayout = (document.querySelector("#main-content") as HTMLElement)
       ?.dataset;
     const baseRoot = import.meta.env.BASE_URL.replace(/\/?$/, "/");
@@ -139,3 +161,8 @@ const homePath = getRelativeLocaleUrl(locale, "");
     }
   });
 </script>
+<style>
+  :global(:is(#featured, #recent-posts):has(ul):not(:has(li:not([hidden])))) {
+    display: none;
+  }
+</style>

@@ -197,6 +197,16 @@ export function createEditor(
   return {
     editor,
     serialize,
+    previewImages() {
+      const images: Record<string, string> = {};
+      editor.state.doc.descendants(node => {
+        if (node.type.name !== "image") return;
+        const path: string = node.attrs.src;
+        const data = photos.get(path);
+        if (data) images[path.split("/").pop()!] = data.split(",")[1];
+      });
+      return images;
+    },
     markPublished() {
       for (const path of active()) published.add(path);
     },

@@ -29,6 +29,7 @@
     "@tiptap/starter-kit": "^3.35.3",
     "astro": "^7.4.5",
     "dayjs": "^1.11.23",
+    "idb-keyval": "^6.3.0",
     "lodash.kebabcase": "^4.1.1",
     "marked": "^18.4.2",
     "rehype-callouts": "^2.2.0",
