@@ -1,5 +1,6 @@
 import { clear, createStore, del, get, keys, set } from "idb-keyval";
 import { clearEdits } from "./edit-drafts";
+import type { EditorImageInfo } from "./markdown-editor";
 
 type Post = {
   id: string;
@@ -9,7 +10,11 @@ type Post = {
   images: Record<string, string>;
   url: string;
   created: boolean;
-  source?: { path: string; header: string };
+  source?: {
+    path: string;
+    header: string;
+    imageInfo?: Record<string, EditorImageInfo>;
+  };
   meta?: { description: string; tags: string[] };
 };
 type Copy = Post & { time: number };

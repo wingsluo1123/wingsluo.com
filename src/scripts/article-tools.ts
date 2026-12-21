@@ -1,4 +1,4 @@
-import type { createEditor } from "./markdown-editor";
+import type { createEditor, EditorImageInfo } from "./markdown-editor";
 import { composer, DraftError } from "./drafts";
 import { forgetEdit, localEdit, rememberEdit } from "./edit-drafts";
 import { createPreviewToc } from "./live-toc";
@@ -16,6 +16,7 @@ type Source = {
   header: string;
   description?: string;
   tags?: string[];
+  imageInfo?: Record<string, EditorImageInfo>;
 };
 type StoredEdit = NonNullable<Awaited<ReturnType<typeof localEdit>>>;
 // Compose pages autosave to the shared draft box: shortly after typing stops,
@@ -363,14 +364,24 @@ export function initArticleEditor(root: HTMLElement) {
     }
   };
   const mode = (on: boolean) => {
-    editing = on;
+    const wasEditing = editing;
     const active = on || dirty || published || !!writing;
+    // Metadata fields sit above the editor body. Measure the visible content
+    // before toggling them (and before swapping the article for the editor),
+    // then restore the same reading anchor after the new layout exists.
+    let anchorSource: HTMLElement | undefined;
+    if (article) {
+      if (article.hidden !== active) anchorSource = active ? article : mount;
+      else if (active && wasEditing !== on) anchorSource = mount;
+    }
+    const restore = anchorSource ? anchorFor(anchorSource) : undefined;
+    if (!writing) metaBox.hidden = !on;
     if (article && article.hidden !== active) {
-      const restore = anchorFor(active ? article : mount);
       article.hidden = active;
       mount.hidden = !active;
-      restore?.(active ? mount : article);
     }
+    if (restore) restore(active ? mount : (article ?? mount));
+    editing = on;
     session?.editor.setEditable(on, false);
     if (writing) {
       mount.hidden = false;
@@ -383,7 +394,6 @@ export function initArticleEditor(root: HTMLElement) {
     root.toggleAttribute("data-editing", on);
     photo.hidden = bar.hidden = !on;
     if (!writing) discard.hidden = !on || !dirty;
-    if (!writing) metaBox.hidden = !on;
     if (toc) {
       if (on) toc.close();
       if (active) toc.sync();
@@ -487,7 +497,8 @@ export function initArticleEditor(root: HTMLElement) {
           folder,
           changed,
           insert,
-          { ...(cached?.images ?? {}), ...draft.images }
+          { ...(cached?.images ?? {}), ...draft.images },
+          source.imageInfo
         );
         if (cached) session.markPublished(Object.keys(cached.images ?? {}));
         dirty = true;
@@ -511,7 +522,8 @@ export function initArticleEditor(root: HTMLElement) {
         folder,
         changed,
         insert,
-        cached?.images
+        cached?.images,
+        source.imageInfo
       );
       if (cached) session.markPublished();
       save.hidden = !available;
@@ -719,7 +731,11 @@ export function initArticleEditor(root: HTMLElement) {
           returnedHeader = info.header;
         const cached = await remember({
           id: root.dataset.id!,
-          source: { path: source.path, header: returnedHeader },
+          source: {
+            path: source.path,
+            header: returnedHeader,
+            imageInfo: source.imageInfo,
+          },
           title: document.querySelector("main h1")!.textContent!.trim(),
           description: session.editor
             .getText()
@@ -790,7 +806,8 @@ export function initArticleEditor(root: HTMLElement) {
           if (cached.meta) {
             source.description = cached.meta.description;
             source.tags = cached.meta.tags;
-          } else {
+          }
+          if (!cached.meta || !cached.source.imageInfo) {
             // Previews saved before metadata became editable have no meta yet.
             try {
               const response = await fetch(
@@ -799,8 +816,11 @@ export function initArticleEditor(root: HTMLElement) {
               );
               if (response.ok && !response.redirected) {
                 const info = await response.json();
-                source.description = info.description ?? "";
-                source.tags = info.tags ?? [];
+                if (!cached.meta) {
+                  source.description = info.description ?? "";
+                  source.tags = info.tags ?? [];
+                }
+                if (!cached.source.imageInfo) source.imageInfo = info.imageInfo;
               }
             } catch {
               /* Offline preview: keep existing header when metadata is untouched. */
@@ -840,7 +860,15 @@ export function initArticleEditor(root: HTMLElement) {
         let images = cached?.images ?? {};
         if (draft) images = { ...(cached?.images ?? {}), ...draft.images };
         const body = draft?.body ?? cached!.body;
-        session = createEditor(mount, body, folder, changed, insert, images);
+        session = createEditor(
+          mount,
+          body,
+          folder,
+          changed,
+          insert,
+          images,
+          source.imageInfo
+        );
         // Photos from the local preview cache were already submitted; only the
         // draft's own new photos still need to be published.
         if (cached) session.markPublished(Object.keys(cached.images ?? {}));

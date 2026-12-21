@@ -7,6 +7,15 @@ import type { Node } from "@tiptap/pm/model";
 import { closeHistory } from "@tiptap/pm/history";
 import { marked } from "marked";
 
+export type EditorImageInfo = {
+  width: number;
+  height: number;
+  src: string;
+  zoomSrc: string;
+  srcset?: string;
+  sizes?: string;
+};
+
 // Keep the exact syntax of untouched blocks (including Typora HTML and downloads).
 function loadBlocks(editor: Editor, body: string) {
   const markdown = editor.markdown!;
@@ -111,7 +120,8 @@ export function createEditor(
   folder: string,
   changed: () => void,
   addFiles: (files: File[], pos: number) => void,
-  images: Record<string, string> = {}
+  images: Record<string, string> = {},
+  imageInfo: Record<string, EditorImageInfo> = {}
 ) {
   const photos = new Map<string, string>();
   for (const [name, encoded] of Object.entries(images)) {
@@ -144,7 +154,37 @@ export function createEditor(
         },
         renderHTML({ HTMLAttributes }) {
           const src = HTMLAttributes.src;
-          return ["img", { ...HTMLAttributes, src: photos.get(src) ?? src }];
+          const local = photos.get(src);
+          if (local)
+            return [
+              "img",
+              {
+                ...HTMLAttributes,
+                src: local,
+                loading: "lazy",
+                decoding: "async",
+              },
+            ];
+          const info = imageInfo[src];
+          if (info)
+            return [
+              "img",
+              {
+                ...HTMLAttributes,
+                src: info.src,
+                ...(info.srcset
+                  ? { srcset: info.srcset, sizes: info.sizes }
+                  : {}),
+                width: info.width,
+                height: info.height,
+                loading: "lazy",
+                decoding: "async",
+              },
+            ];
+          return [
+            "img",
+            { ...HTMLAttributes, loading: "lazy", decoding: "async" },
+          ];
         },
       }).configure({ inline: true }),
     ],

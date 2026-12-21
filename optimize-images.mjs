@@ -201,8 +201,48 @@ for (const [file, html] of pages) {
   if (output !== html) await writeFile(file, output);
 }
 
+// The inline editor renders Markdown afresh with Tiptap. Give it the same
+// intrinsic dimensions and responsive renditions so entering edit mode does
+// not collapse and then re-expand every image while the originals load.
+let editSources = 0;
+const editSourceDir = path.join(dist, "edit-source");
+for (const name of await readdir(editSourceDir)) {
+  if (!name.endsWith(".json")) continue;
+  const file = path.join(editSourceDir, name);
+  const doc = JSON.parse(await readFile(file, "utf8"));
+  if (typeof doc.body !== "string") continue;
+  const imageInfo = {};
+  for (const match of doc.body.matchAll(/\/images\/[^\s"'<>)]+/g)) {
+    const ref = match[0];
+    const info = bySource.get(localSource(ref));
+    if (!info) continue;
+    const variants = info.variants;
+    const fallback =
+      variants.find(item => item.width >= 960) ?? variants.at(-1);
+    imageInfo[ref] = {
+      width: info.width,
+      height: info.height,
+      src: fallback.url,
+      zoomSrc: variants.at(-1).url,
+      ...(variants.length > 1
+        ? {
+            srcset: variants
+              .map(item => `${item.url} ${item.width}w`)
+              .join(", "),
+            sizes,
+          }
+        : {}),
+    };
+  }
+  if (!Object.keys(imageInfo).length) continue;
+  doc.imageInfo = imageInfo;
+  await writeFile(file, JSON.stringify(doc));
+  editSources++;
+}
+
 process.stdout.write(
   `Responsive images: ${sourceCount} sources, ${variantCount} WebP variants, ` +
     `${rewritten} tags rewritten, ${(originalBytes / 1048576).toFixed(1)} MiB -> ` +
-    `${(generatedBytes / 1048576).toFixed(1)} MiB across all variants\n`
+    `${(generatedBytes / 1048576).toFixed(1)} MiB across all variants, ` +
+    `${editSources} edit-source manifests\n`
 );

@@ -243,12 +243,19 @@ const { id, compose = false, toc = true } = Astro.props;
   [data-document] :global(.tiptap > :first-child) {
     margin-top: 0;
   }
+  /* Keep editor images compact inside their paragraph, then give paragraphs
+     that hold an image the same 2em spacing the reading view gets from its
+     image margins. This preserves the published article height instead of
+     reflowing the page when edit mode opens. */
   [data-document] :global(.tiptap img[src]) {
     display: inline-block;
     vertical-align: middle;
     margin-block: 0;
     max-width: 100%;
     height: auto;
+  }
+  [data-document] :global(.tiptap p:has(> img[src])) {
+    margin-block: 2em;
   }
   [data-document] :global(img.ProseMirror-separator) {
     display: inline !important;
