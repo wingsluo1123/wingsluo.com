@@ -322,10 +322,9 @@ const { id, compose = false, toc = true } = Astro.props;
     color: #b91c1c;
     background: #dc262614;
   }
-  :global(
-    main:has(article-editor[data-active][data-editing])
-      :is(.toc-side, .post-fab)
-  ) {
+  /* Keep the side outline usable while writing. The floating mobile button
+     stays hidden during editing so it cannot overlap the editor toolbar. */
+  :global(main:has(article-editor[data-active][data-editing]) .post-fab) {
     display: none;
   }
   @media (max-height: 500px), (max-width: 640px) {

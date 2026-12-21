@@ -30,9 +30,9 @@ function renderList(items: TocNode[]) {
 
 /**
  * The static table of contents belongs to the deployed Markdown. While the
- * editor shows a local preview (an unsaved draft or a just-published article
- * that Actions has not deployed yet), rebuild the same side/popover TOCs from
- * the preview headings so they stay visible and point at the visible text.
+ * editor is open (editing or showing a local preview), rebuild the same
+ * side/popover TOCs from the live headings so they follow every heading edit
+ * and point at the text currently visible in the editor.
  */
 export function createPreviewToc(mount: HTMLElement, allowed: boolean) {
   const side = document.querySelector<HTMLElement>(".toc-side");
@@ -62,6 +62,16 @@ export function createPreviewToc(mount: HTMLElement, allowed: boolean) {
     side?.querySelector("[data-back-to-top]")?.textContent?.trim() ||
     originalButton?.label ||
     "返回顶部";
+  let lastSignature: string | undefined;
+  const controller = new AbortController();
+
+  function editorHeadings() {
+    const content = mount.querySelector<HTMLElement>(".tiptap");
+    if (!content) return [];
+    return Array.from(content.querySelectorAll<HTMLElement>("h2, h3")).filter(
+      heading => !!heading.textContent?.trim()
+    );
+  }
 
   function notify() {
     window.dispatchEvent(new Event("wingsluo:toc-change"));
@@ -98,31 +108,66 @@ export function createPreviewToc(mount: HTMLElement, allowed: boolean) {
   ) {
     if (!nav || !list) return;
     const current = nav.querySelector<HTMLOListElement>(":scope > ol");
+    const scrollTop = current?.scrollTop ?? 0;
     if (current) current.replaceWith(list);
     else nav.append(list);
+    const next = nav.querySelector<HTMLOListElement>(":scope > ol");
+    if (next) next.scrollTop = scrollTop;
   }
 
   function close() {
     if (popover?.matches(":popover-open")) popover.hidePopover();
   }
 
+  // ProseMirror may recreate heading elements while typing or on blur, which
+  // drops plain DOM ids. Navigate by the live heading order instead of relying
+  // on the browser finding a persisted id.
+  function followTocLink(event: Event) {
+    const anchor = (event.target as Element | null)?.closest<HTMLAnchorElement>(
+      'a[href^="#editor-toc-"]'
+    );
+    const match = anchor?.getAttribute("href")?.match(/^#editor-toc-(\d+)$/);
+    if (!anchor || !match) return;
+    const target = editorHeadings()[Number(match[1])];
+    if (!target) return;
+    event.preventDefault();
+    target.scrollIntoView({
+      block: "start",
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth",
+    });
+    history.pushState(history.state, "", anchor.hash);
+    close();
+  }
+  sideNav?.addEventListener("click", followTocLink, {
+    signal: controller.signal,
+  });
+  popoverNav?.addEventListener("click", followTocLink, {
+    signal: controller.signal,
+  });
+
   return {
     sync() {
       if (!allowed) return;
-      const content = mount.querySelector<HTMLElement>(".tiptap");
-      if (!content) return;
+      const elements = editorHeadings();
+      if (!mount.querySelector(".tiptap")) return;
       const headings: Heading[] = [];
-      content.querySelectorAll<HTMLElement>("h2, h3").forEach(heading => {
-        const text = heading.textContent?.trim();
-        if (!text) return;
+      elements.forEach(heading => {
+        const text = heading.textContent!.trim();
         const slug = "editor-toc-" + headings.length;
-        heading.id = slug;
+        if (heading.id !== slug) heading.id = slug;
         headings.push({
           depth: Number(heading.tagName.slice(1)),
           text,
           slug,
         });
       });
+      const signature = JSON.stringify(
+        headings.map(heading => [heading.depth, heading.text])
+      );
+      if (signature === lastSignature) return;
+      lastSignature = signature;
       const present = headings.length >= 2;
       const tree = buildTree(headings);
       replaceList(sideNav, renderList(tree));
@@ -134,6 +179,7 @@ export function createPreviewToc(mount: HTMLElement, allowed: boolean) {
     },
     restore() {
       if (!allowed) return;
+      lastSignature = undefined;
       close();
       replaceList(
         sideNav,
@@ -148,5 +194,8 @@ export function createPreviewToc(mount: HTMLElement, allowed: boolean) {
       notify();
     },
     close,
+    destroy() {
+      controller.abort();
+    },
   };
 }

@@ -339,6 +339,8 @@ export function initArticleEditor(root: HTMLElement) {
     } else {
       scheduleLocal();
       if (editing) discard.hidden = false;
+      // Rebuild the outline only when heading text, order or nesting changes.
+      toc?.sync();
     }
     save.disabled = busy;
     if (!autoStopped) say("");
@@ -384,7 +386,7 @@ export function initArticleEditor(root: HTMLElement) {
     if (!writing) metaBox.hidden = !on;
     if (toc) {
       if (on) toc.close();
-      else if (active) toc.sync();
+      if (active) toc.sync();
       else toc.restore();
     }
     keyboard();
@@ -913,6 +915,7 @@ export function initArticleEditor(root: HTMLElement) {
     clearTimeout(timer);
     clearTimeout(autoTimer);
     clearTimeout(localTimer);
+    toc?.destroy();
     session?.editor.destroy();
   };
 }
