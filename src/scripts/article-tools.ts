@@ -485,8 +485,7 @@ export function initArticleEditor(root: HTMLElement) {
           folder,
           changed,
           insert,
-          { ...(cached?.images ?? {}), ...draft.images },
-          true
+          { ...(cached?.images ?? {}), ...draft.images }
         );
         if (cached) session.markPublished(Object.keys(cached.images ?? {}));
         dirty = true;
@@ -510,8 +509,7 @@ export function initArticleEditor(root: HTMLElement) {
         folder,
         changed,
         insert,
-        cached?.images,
-        true
+        cached?.images
       );
       if (cached) session.markPublished();
       save.hidden = !available;
@@ -840,15 +838,7 @@ export function initArticleEditor(root: HTMLElement) {
         let images = cached?.images ?? {};
         if (draft) images = { ...(cached?.images ?? {}), ...draft.images };
         const body = draft?.body ?? cached!.body;
-        session = createEditor(
-          mount,
-          body,
-          folder,
-          changed,
-          insert,
-          images,
-          true
-        );
+        session = createEditor(mount, body, folder, changed, insert, images);
         // Photos from the local preview cache were already submitted; only the
         // draft's own new photos still need to be published.
         if (cached) session.markPublished(Object.keys(cached.images ?? {}));
