@@ -676,6 +676,10 @@ C: 192.0.0 \~ 223.225.225
 
 ![配图](/images/computer-networks/72b7c278a45b865950fb472d14a8f79107d37cc1288264cbb7bb9096acfba1d0.webp)
 
+默认子网掩码
+
+![配图](/images/computer-networks/32f5895cb7f78492efc6495e79942074923bba140dde3104ae6b2f923d9aace2.webp)
+
 
 
 
