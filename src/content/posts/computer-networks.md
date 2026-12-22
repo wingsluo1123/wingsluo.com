@@ -642,6 +642,40 @@ C: 192.0.0 \~ 223.225.225
 
 ![配图](/images/computer-networks/4aecc9fa7fe934f673a73932296df4f0b9d8ec2ff1a537d77c66172c9d7555ff.webp)
 
+![配图](/images/computer-networks/4248d1e9e7ff28f3c5126251565b36f9b26db518ba15c4778af5e2b96219901a.webp)
+
+#### 小结
+
+![配图](/images/computer-networks/09e61457c94b10ab44cff0226d31f503779e9087f078cd04fac526052420f601.webp)
+
+### 划分子网的IPv4地址
+
+![配图](/images/computer-networks/542d5cc51c11d77d9f6a80e715590323155ddf4cddb2cca6f0b6014f48a88dc6.webp)
+
+可以借用主机号的一部分位来用于子网的划分
+
+![配图](/images/computer-networks/b2032a561eb5f890914de960b7074303d18c110013458f01c87df7cc7954f8db.webp)
+
+我们设定一个叫做子网掩码的东西，用来对地址进行与运算，从而得到网络号和子网号。子网掩码的1的部分就是用于筛选出网络号部分和子网号部分
+
+![配图](/images/computer-networks/c5b6f70c466ac795eb6a3cb04ee40ff2fc9c546f470d4056aaad71b1a31cc69b.webp)
+
+习题 例如：已知某个网络的地址为218.75.230.0，使用子网掩码255.255.255.128对其进行子网划分，请给出划分细节。
+
+解答：由网络地址得知是C类地址，那么按常理来说是后面8位作为主机号，那么这8位有多少位用于子网划分？我们看子网掩码，发现后面8位中有1位是1，那么 2^1 = 2，那么划分了两个子网。每个子网中可以有最多 2^(8-1) - 2 = 126 个设备。具体如下：
+
+![配图](/images/computer-networks/b0b2e63e0338ccaec2c26c019c497d84ff8aace0dd67f51e4744b532090c8ece.webp)
+
+注意这里的网络地址和广播地址是除去子网号之后判断的，不是按照原来的8位来判断的。
+
+下面是一道雷同的题：
+
+![配图](/images/computer-networks/c4069ac196b990730cbbd0dd6f5567c46a9ae882354119b50580c20de1137f17.webp)
+
+习题 注意这道题说的是广播分组啊，被坑了
+
+![配图](/images/computer-networks/72b7c278a45b865950fb472d14a8f79107d37cc1288264cbb7bb9096acfba1d0.webp)
+
 
 
 
