@@ -13,6 +13,7 @@ import re
 from pathlib import Path
 import secrets
 import sqlite3
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from datetime import datetime, timedelta, timezone
 import threading
@@ -188,11 +189,20 @@ def publish(source, original, body, token, images, expected_header=None,
         github(endpoint, payload, 'PUT')
         return 204
 
-    base = github('/git/commits/' + head)['tree']['sha']
     entries = [{'path': path, 'mode': '100644', 'type': 'blob', 'content': text}]
-    for target, content in files.items():
-        blob = github('/git/blobs', {'content': content, 'encoding': 'base64'})
-        entries.append({'path': target, 'mode': '100644', 'type': 'blob', 'sha': blob['sha']})
+    # Each blob is an independent GitHub round trip. Uploading them one by one
+    # made a post with several photos wait for every request in series, so use
+    # a small bounded pool and fetch the base tree alongside them.
+    with ThreadPoolExecutor(max_workers=min(4, len(files)) + 1) as pool:
+        base_future = pool.submit(github, '/git/commits/' + head)
+        blob_futures = [
+            pool.submit(github, '/git/blobs', {'content': content, 'encoding': 'base64'})
+            for content in files.values()
+        ]
+        base = base_future.result()['tree']['sha']
+        for target, future in zip(files, blob_futures):
+            entries.append({'path': target, 'mode': '100644', 'type': 'blob',
+                            'sha': future.result()['sha']})
     tree = github('/git/trees', {'base_tree': base, 'tree': entries})
     commit = github('/git/commits', {'message': message + ' with images',
                                      'tree': tree['sha'], 'parents': [head]})

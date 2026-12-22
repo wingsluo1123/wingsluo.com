@@ -7,6 +7,8 @@ import os
 from pathlib import Path
 import runpy
 import tempfile
+import threading
+import time
 import unittest
 from unittest.mock import patch
 from urllib.error import HTTPError
@@ -277,6 +279,44 @@ class EditorTests(unittest.TestCase):
             with self.assertRaises(OverflowError):
                 self.publish(self.source, self.raw[len(self.source["header"]):], body,
                              "test", images)
+
+    def test_image_blob_uploads_run_concurrently(self):
+        images = {}
+        refs = []
+        original = base64.b64decode(self.image)
+        for index in range(9):
+            encoded = base64.b64encode(original + bytes([index])).decode()
+            name = hashlib.sha256(encoded.encode()).hexdigest() + ".png"
+            images[name] = encoded
+            refs.append("![](/images/test/" + name + ")")
+        body = "\n\n".join(refs)
+        request = self.request
+        guard = threading.Lock()
+        active = 0
+        peak = 0
+
+        def delayed(req, timeout):
+            nonlocal active, peak
+            if req.full_url.endswith("/git/blobs"):
+                with guard:
+                    active += 1
+                    peak = max(peak, active)
+                try:
+                    time.sleep(0.08)
+                    return request(req, timeout)
+                finally:
+                    with guard:
+                        active -= 1
+            return request(req, timeout)
+
+        with patch.dict(self.publish.__globals__, urlopen=delayed):
+            self.assertEqual(self.publish(self.source, "Old", body, "test", images), 204)
+        self.assertGreaterEqual(peak, 2, "blob uploads overlap")
+        self.assertLessEqual(peak, 5, "parallelism stays bounded")
+        tree = [payload for method, url, payload in self.calls
+                if method == "POST" and url == "git/trees"][0]
+        self.assertEqual([entry["path"] for entry in tree["tree"][1:]],
+                         ["public/images/test/" + name for name in images])
 
 
 if __name__ == "__main__":
