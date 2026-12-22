@@ -502,7 +502,145 @@ B发送ACK给A，这时交换机1就会**登记**B的MAC了，并且又找到了
 
 ![配图](/images/computer-networks/e81e8640226872fef2e50ad40d89da7c2710cfef08a0d28e18ad72e453cc97f9.webp)
 
-pdu(protocol data unit) 它是计网体系结构中对等实体间进行逻辑通信的对象。例如在数据链路层中，帧就是pdu
+pdu(protocol data unit) 它是计网体系结构中对等实体间进行逻辑通信的对象。例如在数据链路层中，帧就是pdu。MAC地址虽然被叫做物理地址，但是是数据链路层！
+
+![配图](/images/computer-networks/22f593c57977e330ddd9723c05c2fede7e353bf2d4a63eb647aedc5ec5650aac.webp)
+
+这题是凑数的
+
+**小结**
+
+![配图](/images/computer-networks/6a6866bd3892a64e2ae4c42d9bb5865c5c9e19f0c0e1928ea52a06e5b006a2d4.webp)
+
+### 以太网交换机的生成树协议STP
+
+有关网络环路和以太网的可靠性
+
+![配图](/images/computer-networks/b3aa20cde1916fb38b60d6a5dd3a6068cfc0b29837d0f7db4185cf4ef76d6b50.webp)
+
+广播风暴就是指其中一个设备发送广播帧后，广播帧不停的在各个以太网之间进行反复的传播。
+
+帧交换表震荡：当自己发送的广播帧经过广播风暴后，帧会从别的设备重新传回给自己，这时候交换机对原H1对应的接口的记录会变成别的接口。随后又变成别的接口，反复震荡
+
+![配图](/images/computer-networks/75324ac50cce34664d500f42bfc7f10926d3cab60cbf042c7d3dcb5bd8b09068.webp)
+
+简答来说就是找连通路径，相关算法不用学（躲开数据结构与算法的折磨）
+
+### 虚拟局域网 VLAN
+
+#### 概述
+
+使用一个或多个以太网交换机连起来的交换式以太网，其所有站点都属于同一个广播域
+
+但是有弊端：  
+\* 广播风暴  
+\* 难以管理和维护  
+\* 潜在安全问题
+
+我们需要隔离广播域！使用**路由器**可以隔离广播域，但成本高，于是诞生**VLAN**
+
+**Virtual Local Area Networks**
+
+![配图](/images/computer-networks/ad07b84aeaa26fee7b809d246b28081b3e16c37ee5daa0f96a569a3916179de2.webp)
+
+同一个 VLAN 之间可以广播通信，不同 VLAN 不能广播通信
+
+**小结**
+
+![配图](/images/computer-networks/4992eb230ab68ba0e41c987aad08ebcabc990c853a0a046af6e3360f9e4c1ebe.webp)
+
+#### 实现机制
+
+什么是802.1Q帧
+
+![配图](/images/computer-networks/8aa93c3de33cb9c70801fb23fdb7f19647242bb6a94b2602efd7b3728a06efdf.webp)
+
+交换机端口类型
+
+![配图](/images/computer-networks/dfe5a79dc0c3361980667b079db421f40a5a98cfbeb1a9bae5297ead4aed0baf.webp)
+
+交换机的每个端口有且只有一个pvid
+
+Access 端口
+
+![配图](/images/computer-networks/1e18b03382122581e01b88a53eba72391dc05bb65509427d7d096c862e5f89c4.webp)
+
+Trunk 端口
+
+![配图](/images/computer-networks/eae76edc838e2551527ab1dc54f5bf350761348be709fb3a5b55dfc0ae5b6158.webp)
+
+注意trunk端口对已打标签的帧是不做任何处理的，
+
+习题
+
+![配图](/images/computer-networks/73260314b1f1fd611337646d4183507b1b52a1be021a759a34462cf7988ead66.webp)
+
+Hybrid 端口（华为特有）
+
+![配图](/images/computer-networks/d2d0dc14d0a0ec8db5594d76a7aae64fe13ef2581a66ff8aa3bad410fe21a475.webp)
+
+## 第四章 网络层
+
+### 概述
+
+任务是实现网络互连，实现数据包在各网络之间的传输
+
+解决问题：  
+\* 是否向上提供可靠传输  
+\* 寻址问题  
+\* 路由选择问题
+
+### 网络层提供的两种服务
+
+#### 面向连接的虚电路服务
+
+![配图](/images/computer-networks/2100fa49c61a0116e28dc5e38c204255e896f6185bd0af2e55b2bf9e91f29082.webp)
+
+#### 无链接的数据包服务
+
+![配图](/images/computer-networks/b7779183fa2d4889d10f9ef06e9a18b1438577f5873aedc8532d67cffd030bce.webp)
+
+小结
+
+![配图](/images/computer-networks/a4538ae5880d4dece578fe6aabb4cfe8515a42a68d377ff85ced6127e6ef1a27.webp)
+
+### IPv4地址概述
+
+IPv4地址就是给因特网(Internet)上的每一台主机(或路由器)的每一个接口分配一个在全世界范围内是唯一的32比特的标识符。
+
+表示方法
+
+![配图](/images/computer-networks/ec170f37b2be5eebba75d5cd3d884b34db8dd1ec7a33a58a7f2d14879eaaa739.webp)
+
+### 分类编址的IPv4地址
+
+![配图](/images/computer-networks/cc413b82a44ac09591940387558e00a0dc0eb25b050095d517323150d7fe599a.webp)
+
+主机号：全0网络，全1广播
+
+#### A类
+
+网络号：最大最小不指派
+
+![配图](/images/computer-networks/7a08cea8ec4b335f2a856354de780cd10466eca6311a2e8839ac7c1bcf999846.webp)
+
+#### B类
+
+![配图](/images/computer-networks/10b5687976840edd2bc6bb56ea6ba3f5337ba94a2e5f518d031ebfd9de539ca6.webp)
+
+#### C类
+
+![配图](/images/computer-networks/4a25faf86e6f605ac7d1eaf4aa4da71fe5a4a9211929324eb5933db2c0972f9b.webp)
+
+#### 网络号速记
+
+A: 1 \~ 126  
+B: 128.0 \~ 191.255  
+C: 192.0.0 \~ 223.225.225
+
+#### 习题
+
+![配图](/images/computer-networks/4aecc9fa7fe934f673a73932296df4f0b9d8ec2ff1a537d77c66172c9d7555ff.webp)
 
 
 
