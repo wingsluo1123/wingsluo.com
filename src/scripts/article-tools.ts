@@ -226,7 +226,6 @@ export function initArticleEditor(root: HTMLElement) {
     const seq = revision;
     autoRunning = (async () => {
       let retry = false;
-      writingLabel().textContent = "正在自动保存…";
       try {
         await writing.saveDraft(body, session!.images());
         if (signal.aborted || published) return;
@@ -236,15 +235,8 @@ export function initArticleEditor(root: HTMLElement) {
           dirty = false;
           firstDirty = 0;
         } else firstDirty = Date.now();
-        writingLabel().textContent =
-          "已自动保存 " +
-          new Date().toLocaleTimeString("zh-CN", {
-            hour: "2-digit",
-            minute: "2-digit",
-          });
       } catch (e) {
         if (signal.aborted || published) return;
-        writingLabel().textContent = "未保存";
         say((e as Error).message, 8000);
         const code = e instanceof DraftError ? e.status : undefined;
         if (code === undefined || code === 429 || code >= 500) {
@@ -327,7 +319,6 @@ export function initArticleEditor(root: HTMLElement) {
       return;
     }
     firstDirty = 0;
-    say("已自动保存到本机", 2200);
   }
   const changed = () => {
     if (!session) return;
@@ -335,7 +326,6 @@ export function initArticleEditor(root: HTMLElement) {
     revision++;
     if (!firstDirty) firstDirty = Date.now();
     if (writing) {
-      writingLabel().textContent = autoStopped ? "自动保存已暂停" : "未保存";
       scheduleAuto();
     } else {
       scheduleLocal();

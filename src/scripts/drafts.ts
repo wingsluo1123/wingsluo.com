@@ -165,8 +165,8 @@ export function composer() {
       };
       window.setTimeout(check, 15000);
     },
-    // Used by the editor's idle autosave. Unlike `save`, it leaves the
-    // "已自动保存" label to the caller and never publishes.
+    // Used by the editor's idle autosave. Unlike `save`, it never publishes
+    // and leaves its status messaging to the caller.
     saveDraft,
   };
 }
