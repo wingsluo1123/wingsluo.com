@@ -2,7 +2,7 @@
 title: "计算机网络期中小测 A 卷 · 题目汇总"
 pubDatetime: 2026-11-24T14:30:11+08:00
 description: "按知识层次整理的计算机网络期中小测 A 卷，含单选、多选、附加题和原题图片，共 65 道题。"
-tags: ["计算机网络", "复习", "题目汇总"]
+tags: ["题目"]
 featured: true
 draft: false
 typora-root-url: ../../../public
