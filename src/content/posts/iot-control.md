@@ -26,7 +26,7 @@ typora-copy-images-to: ../../../public/images/iot-control
 
 ![物联网控制笔记配图 3](/images/iot-control/image-2.png)
 
-就相当于信号传输输入输出多了个a和d的相互转换的过程，再加一个时钟信号的同步。
+就相当于信号传输输入输出多了个a和d的相互转换的过程，再加一个时钟信号的同步。  
 数字计算机及A/D、D/A转换器等统称为计算机系统
 
 物联网控制系统是以物联网为基础的计算机控制系统
@@ -49,9 +49,9 @@ typora-copy-images-to: ../../../public/images/iot-control
 
 ![物联网控制笔记配图 8](/images/iot-control/image-7.png)
 
-一些待解决的问题：
-默写方框图
-各个类型的自动控制系统之间的联系与区别
+一些待解决的问题：  
+默写方框图  
+各个类型的自动控制系统之间的联系与区别  
 系统的基本要求对应的性能指标是什么
 
 ## **第四章**
@@ -76,7 +76,7 @@ typora-copy-images-to: ../../../public/images/iot-control
 
 ![物联网控制笔记配图 15](/images/iot-control/image-14.png)
 
-典型的拉屎变换（ 注意，其实f(t)的后面其实都带有一个u(t)只是因为t>=0所以直接把u(t)看作是1 ）
+典型的拉屎变换（ 注意，其实f(t)的后面其实都带有一个u(t)只是因为t&gt;=0所以直接把u(t)看作是1 ）
 
 ![物联网控制笔记配图 16](/images/iot-control/image-15.png)
 
@@ -100,9 +100,9 @@ typora-copy-images-to: ../../../public/images/iot-control
 
 ![物联网控制笔记配图 24](/images/iot-control/image-20261101172121912.png)
 
-待解决的问题：
-完成所有的例题 bingo
-学习如何求出稳态误差
+待解决的问题：  
+完成所有的例题 bingo  
+学习如何求出稳态误差  
 学习终值定理
 
 ## 第五章
