@@ -820,6 +820,68 @@ R2的红色条目是有R1的0 2接口的网络聚合而来，但是假设R2被�
 
 ![配图](/images/computer-networks/c87b869423bba110df84e5bea63b3c9248adeef198452413f6963078024d9fa0.webp)
 
+**路由器结构**
+
+感觉不重要没怎么听。。。
+
+**小结**
+
+![配图](/images/computer-networks/5b5dbba43c01c72a86463dcd5d34e6f5212e593a361b022a203d4d8dfd95d005.webp)
+
+### 路由信息协议RIP的基本工作原理
+
+![配图](/images/computer-networks/eae05be719fc28ffb6f95d8158d4c04d020a364c4d211bdc12ba71b3c05a24ff.webp)
+
+RIP 认为好的路由就是“距离短”的路由，也就是经过的路由器数量最少的路由。也就是说跳数越少越好，无论这条路由上的带宽有多小
+
+当多条路由的跳数相同时：
+
+![配图](/images/computer-networks/431283105016c7539ee0e8bcc4f3c29422f591f7d3f7f18e4e8c89b6152f490f.webp)
+
+也就是将通信量均衡地分布在每条等价的路由上
+
+RIP干什么？
+
+![配图](/images/computer-networks/2d663159c83bd57212110b114667e877edd470189b52b590359fc72d5a8ec7e6.webp)
+
+工作过程
+
+![配图](/images/computer-networks/1bdba1eda7d332220815df10cdbb9c72e812d59e7dcdc508a379ff515494851d.webp)
+
+更新规则
+
+![配图](/images/computer-networks/d6978fcefd37f4ce7ed329860266adddf2421d9c735cebdb7662f2d25c426a20.webp)
+
+简单来说：同下一跳，新的更新；不同下一跳，短的更新，长的不更，同距添加；新网添加
+
+**习题**
+
+![配图](/images/computer-networks/223cc0d1298f6dd84c2046067d9dc1c8a06f7c0ab7ca390171af720593aa83a1.webp)
+
+注意最大只能是15跳，又被坑了
+
+**坏消息传的慢的问题**
+
+![配图](/images/computer-networks/3c8f9ebdea17f4d7d063ba7c8927f31a67fefefe1042f0ca52413631a4373b7d.webp)
+
+故障了但是R1还没到发送更新的时间，但是R2先到了发送跟新的额时间，就会把 N1 2+1 R2 这个东西发送给R1，R1收到后被误导并更新到自己的路由表中，最后一直误导。。。直到跳数变为16了才停止。期间R1 R2之间发生了路由环路的问题。
+
+![配图](/images/computer-networks/dca527674fd855b569c2bbd6fc251cb00d8aceef39997cf4b35aac4d6aa95e87.webp)
+
+**水平分割**就是让路由器记住它从哪个接口学习到的路由信息，并且不允许它通过同一个接口把这条信息发回去，防止信息的无限循环
+
+**习题**
+
+![配图](/images/computer-networks/c63deb4fdcec508ba5b48cd92d4df26c76e9d0dd5aa881a742d39da96e305b82.webp)
+
+R2的更新包含了R3发给R2的路由信息，也包括R1发送给R2的路由信息，但R3是立即发送，而R1是周期发送，所以R2被误导了。
+
+但是R3不应该也立即发送给R1吗？这题绝对有问题。。。
+
+**小结**
+
+![配图](/images/computer-networks/b68b3a0324f2c327e08b9ba146094cbbc15a2783da326145b22303a0bfa17895.webp)
+
 
 
 
