@@ -351,6 +351,11 @@ export function initArticleEditor(root: HTMLElement) {
       );
     } finally {
       lock(false);
+      // Locking makes the editor inert, which drops its DOM focus while the
+      // image is prepared. Return to the selection after the inserted images
+      // so Enter immediately continues on the next line.
+      if (editing && session && !session.editor.isDestroyed)
+        session.editor.commands.focus();
     }
   };
   const mode = (on: boolean) => {
