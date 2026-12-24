@@ -680,6 +680,85 @@ C: 192.0.0 \~ 223.225.225
 
 ![配图](/images/computer-networks/32f5895cb7f78492efc6495e79942074923bba140dde3104ae6b2f923d9aace2.webp)
 
+### 无分类编制的IPv4地址
+
+**斜线记法（没有ABC类地址之分，可把地址块视作一个分类）**
+
+![配图](/images/computer-networks/fe63c98b99aead37e45b1348869c75eb9fd9ddd4926185c296118bf45a89018b.webp)
+
+例题
+
+![配图](/images/computer-networks/52b3e818b939ca32456092b6aba13ec9afc80048bc31d02fd43f05c734147b04.webp)
+
+这里的最小地址和最大地址依然分别是网络地址和广播地址  
+这里的C类网的数量指的是，12位主机号中，拿前4位视为C类网络号部分，有多少个
+
+**路由聚合（构造超网）**
+
+![配图](/images/computer-networks/edff06e4f6d0375157dbfcd166763ce9bbad9ee6ce3286a3f212847a6edac20b.webp)
+
+找到共同前缀后把剩余的都视作0，得到点分十进制形式，在后面加上斜线记法。
+
+**习题**
+
+![配图](/images/computer-networks/99b483e34d62aeb285fbd69dba101e6b6450c573acda67d330410c0457b3ddc1.webp)
+
+注意.3是广播地址，不是某个主机
+
+### IPv4地址的应用规划
+
+#### 定长子网掩码
+
+![配图](/images/computer-networks/50fc1f367b353a884a9bd5fbffe9933e51ea286197194ebc3837a30276ad8bc5.webp)
+
+这里注意路由器接口本身也占用一个地址。先根据子网数量确定需要占用的比特位
+
+#### 变长子网掩码
+
+![配图](/images/computer-networks/fe66e1b7d056a40a3af8847397f1b3030c712a127bf9c74f45511fad99672b44.webp)
+
+注意，每个网络的地址的起点最好是地址数量的整数倍，这有点类似于内存地址分配。为了节省地址，我们最好从所需地址数量较大的子网开始分配。
+
+![配图](/images/computer-networks/002e8a36bfa006d90e46d60c0cc5bfb617c21f0ea470ea5173d4a81e31b11163.webp)
+
+注意：这里的块大小指的是**把所需地址数向上取整到 2 的整数次幂后，得到的地址块长度**，不是每块的实际所需地址的数量
+
+#### 小结
+
+![配图](/images/computer-networks/2a4ff639b82c78d31efb78a0052325d9804ddec89f29f9a0aecd3eaa7282f836.webp)
+
+### IP数据报的发送和转发过程
+
+主要有两部分：主机发送IP数据报，路由器转发IP数据报
+
+接下来的内容忽略了ARP请求的过程。
+
+![配图](/images/computer-networks/f79705cd8fdebb27e84708891d2f85ab981e3d8ff429ca53f8b58c3a0d631e8e.webp)
+
+同一个网络之间，可以直接交付IP数据报
+
+**现在假设C要发送IP数据报给F**
+
+主机C把F的ip地址和自己的子网掩码相与，得出的结果  
+把自己ip和自己子网掩码相与，得出的结果  
+两者不一样，可以知道C和F不处于同一个子网
+
+C这时候知道要先发送给路由器进行转发。那么如何知道要发送给哪个路由器？
+
+![配图](/images/computer-networks/146358131391c3c985c2887a27ca33d8f9058cc74caa0446625056cb7debd7af.webp)
+
+每个网络都将所连接路由器的接口视为自己的**默认网关**
+
+如果是间接交付，则先发送给自己的默认网关，然后路由器会进行检查并判断是否转发
+
+![配图](/images/computer-networks/7d157046a0458e72f905f45d7e28b91df7df8555a574bd04b6f5700e37a50c2f.webp)
+
+检查IP数据报首部中的目的地址，
+
+![配图](/images/computer-networks/4113839113cd34e0ee22990e2bd3f9681673e8a832db86fa0f80063daca0fe9c.webp)
+
+通过相与得知下一跳要往哪个接口
+
 
 
 
