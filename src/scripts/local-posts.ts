@@ -6,7 +6,6 @@ type Post = {
   id: string;
   title: string;
   description: string;
-  tags?: string[];
   body: string;
   images: Record<string, string>;
   url: string;
@@ -243,17 +242,9 @@ export async function showLocalPosts(
     link.textContent = post.title;
     link.href = post.created ? previewUrl(post.id) : post.url;
     // Older saved copies held a body excerpt at the top level; their metadata
-    // still has the authored description and tags.
+    // still has the authored description.
     row.querySelector("[data-description]")!.textContent =
       post.meta?.description ?? post.description;
-    const tagList = row.querySelector<HTMLElement>("[data-tags]")!;
-    const tags = post.meta?.tags ?? post.tags ?? [];
-    for (const tag of tags) {
-      const item = document.createElement("span");
-      item.textContent = "# " + tag;
-      tagList.append(item);
-    }
-    tagList.hidden = tags.length === 0;
     row.querySelector("time")!.textContent =
       new Date(post.time).toLocaleString("zh-CN", {
         month: "numeric",

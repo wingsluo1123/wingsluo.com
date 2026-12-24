@@ -139,14 +139,6 @@ export function composer() {
         id,
         title: info.title,
         description: info.description,
-        tags: [
-          ...new Set(
-            info.tags
-              .split(/[,，]/)
-              .map(tag => tag.trim())
-              .filter(Boolean)
-          ),
-        ],
         body,
         images,
         url,

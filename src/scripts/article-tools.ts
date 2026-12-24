@@ -795,7 +795,6 @@ export function initArticleEditor(root: HTMLElement) {
           },
           title: meta.title,
           description: meta.description,
-          tags: [...meta.tags],
           url: location.pathname,
           created: false,
           body,
