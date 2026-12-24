@@ -11,6 +11,14 @@ const { id, compose = false, toc = true } = Astro.props;
 >
   <div hidden data-meta class="meta">
     <label
+      >标题<input
+        data-title
+        maxlength="160"
+        placeholder="文章标题"
+        autocomplete="off"
+      /></label
+    >
+    <label
       >简介<textarea
         data-description
         maxlength="500"

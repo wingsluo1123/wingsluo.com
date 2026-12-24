@@ -8,9 +8,11 @@ export type LocalEdit = {
   // server's version check still rejects stale local drafts.
   base: string;
   baseHeader?: string;
+  baseTitle?: string;
   baseDescription?: string;
   baseTags?: string[];
   body: string;
+  title?: string;
   description?: string;
   tags?: string[];
   images: Record<string, string>;

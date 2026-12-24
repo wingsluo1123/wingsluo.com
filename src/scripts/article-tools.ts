@@ -14,6 +14,7 @@ type Source = {
   path: string;
   body: string;
   header: string;
+  title?: string;
   description?: string;
   tags?: string[];
   imageInfo?: Record<string, EditorImageInfo>;
@@ -25,7 +26,7 @@ const AUTOSAVE_IDLE = 2000;
 const AUTOSAVE_MAX_WAIT = 15000;
 function headerWithMeta(
   header: string,
-  updates: { description?: string; tags?: string[] }
+  updates: { title?: string; description?: string; tags?: string[] }
 ) {
   const lines = header.match(/[^\n]*\n|[^\n]+$/g) ?? [header];
   if (
@@ -42,6 +43,8 @@ function headerWithMeta(
     else fields.push([null, [line]]);
   }
   const replacements: Record<string, string> = {};
+  if (updates.title !== undefined)
+    replacements.title = "title: " + JSON.stringify(updates.title) + "\n";
   if (updates.description !== undefined)
     replacements.description =
       "description: " + JSON.stringify(updates.description) + "\n";
@@ -57,7 +60,7 @@ function headerWithMeta(
       }
     } else output.push(...block);
   }
-  for (const key of ["description", "tags"]) {
+  for (const key of ["title", "description", "tags"]) {
     if (Object.hasOwn(replacements, key) && !seen.has(key))
       output.push(replacements[key]);
   }
@@ -103,6 +106,7 @@ export function initArticleEditor(root: HTMLElement) {
     discard = button("discard"),
     remove = button("delete");
   const metaBox = root.querySelector<HTMLElement>("[data-meta]")!;
+  const titleInput = root.querySelector<HTMLInputElement>("[data-title]")!;
   const descriptionInput =
     root.querySelector<HTMLTextAreaElement>("[data-description]")!;
   const tagsInput = root.querySelector<HTMLInputElement>("[data-tags]")!;
@@ -128,6 +132,7 @@ export function initArticleEditor(root: HTMLElement) {
   // Body that the next publish must use as `original` for the version check.
   let original = "";
   let originalHeader = "";
+  let originalTitle = "";
   let originalDescription = "";
   let originalTags: string[] = [];
   const writingLabel = () => document.querySelector("[data-writing]")!;
@@ -147,22 +152,35 @@ export function initArticleEditor(root: HTMLElement) {
       )
     );
   const readMeta = () => ({
+    title: titleInput.value.trim(),
     description: descriptionInput.value.trim(),
     tags: readTags(tagsInput.value),
   });
-  const setMetaBaseline = (description: string, tags: string[]) => {
+  const showTitle = (title: string) => {
+    const heading = document.querySelector<HTMLElement>("main h1");
+    if (!writing && heading && title) heading.textContent = title;
+  };
+  const setMetaBaseline = (
+    title: string,
+    description: string,
+    tags: string[]
+  ) => {
+    originalTitle = title;
     originalDescription = description;
     originalTags = [...tags];
+    titleInput.value = title;
     descriptionInput.value = description;
     tagsInput.value = tags.join(", ");
   };
   const draftIsRedundant = (
     draft: StoredEdit,
     body: string,
+    title: string,
     description: string,
     tags: string[]
   ) =>
     draft.body === body &&
+    (draft.title === undefined || draft.title === title) &&
     (draft.description === undefined ||
       (draft.description === description && tagsEqual(draft.tags ?? [], tags)));
   const say = (text: string, delay = 4500) => {
@@ -275,6 +293,7 @@ export function initArticleEditor(root: HTMLElement) {
     const meta = readMeta();
     if (
       body === original &&
+      meta.title === originalTitle &&
       meta.description === originalDescription &&
       tagsEqual(meta.tags, originalTags)
     ) {
@@ -290,6 +309,7 @@ export function initArticleEditor(root: HTMLElement) {
       firstDirty = 0;
       save.disabled = true;
       discard.hidden = true;
+      titleInput.value = meta.title;
       descriptionInput.value = meta.description;
       tagsInput.value = meta.tags.join(", ");
       return;
@@ -297,9 +317,11 @@ export function initArticleEditor(root: HTMLElement) {
     const saved = await rememberEdit(root.dataset.id!, {
       base: original,
       baseHeader: originalHeader,
+      baseTitle: originalTitle,
       baseDescription: originalDescription,
       baseTags: [...originalTags],
       body,
+      title: meta.title,
       description: meta.description,
       tags: meta.tags,
       images: session.images(),
@@ -448,6 +470,11 @@ export function initArticleEditor(root: HTMLElement) {
       if (cached) {
         source.body = cached.body;
         if (cached.source) source.header = cached.source.header;
+        source.title =
+          cached.meta?.title ??
+          cached.source?.title ??
+          source.title ??
+          cached.title;
         if (cached.meta) {
           source.description = cached.meta.description;
           source.tags = cached.meta.tags;
@@ -456,6 +483,7 @@ export function initArticleEditor(root: HTMLElement) {
       original = source.body;
       originalHeader = source.header;
       const folder = source.path.slice("src/content/posts/".length, -3);
+      const deployedTitle = source.title ?? "";
       const deployedDescription = source.description ?? "";
       const deployedTags = source.tags ?? [];
       const draft =
@@ -463,6 +491,7 @@ export function initArticleEditor(root: HTMLElement) {
         !draftIsRedundant(
           stored,
           source.body,
+          deployedTitle,
           deployedDescription,
           deployedTags
         )
@@ -474,14 +503,19 @@ export function initArticleEditor(root: HTMLElement) {
         // body, so publishing a stale draft is rejected by the version check.
         original = draft.base;
         originalHeader = draft.baseHeader ?? source.header;
+        originalTitle = draft.baseTitle ?? deployedTitle;
         originalDescription = draft.baseDescription ?? deployedDescription;
         originalTags = [...(draft.baseTags ?? deployedTags)];
+        titleInput.value = draft.title ?? originalTitle;
         descriptionInput.value = draft.description ?? originalDescription;
         tagsInput.value = (draft.tags ?? originalTags).join(", ");
+        showTitle(titleInput.value);
         const compatible =
           draft.base === source.body &&
           (draft.baseHeader === undefined ||
             draft.baseHeader === source.header) &&
+          (draft.baseTitle === undefined ||
+            draft.baseTitle === deployedTitle) &&
           (draft.baseDescription === undefined ||
             draft.baseDescription === deployedDescription) &&
           (draft.baseTags === undefined ||
@@ -510,7 +544,8 @@ export function initArticleEditor(root: HTMLElement) {
         );
         return;
       }
-      setMetaBaseline(deployedDescription, deployedTags);
+      setMetaBaseline(deployedTitle, deployedDescription, deployedTags);
+      showTitle(deployedTitle);
       session = module.createEditor(
         mount,
         source.body,
@@ -542,6 +577,14 @@ export function initArticleEditor(root: HTMLElement) {
   };
   picker.onchange = () => void insert(Array.from(picker.files ?? []), position);
   if (!writing) {
+    titleInput.addEventListener(
+      "input",
+      () => {
+        showTitle(titleInput.value.trim());
+        changed();
+      },
+      { signal }
+    );
     descriptionInput.addEventListener("input", changed, { signal });
     tagsInput.addEventListener("input", changed, { signal });
   }
@@ -631,7 +674,12 @@ export function initArticleEditor(root: HTMLElement) {
     let header = writing?.exportHeader() ?? source.header;
     if (!writing) {
       const meta = readMeta();
-      const updates: { description?: string; tags?: string[] } = {};
+      const updates: {
+        title?: string;
+        description?: string;
+        tags?: string[];
+      } = {};
+      if (meta.title !== originalTitle) updates.title = meta.title;
       if (meta.description !== originalDescription)
         updates.description = meta.description;
       if (!tagsEqual(meta.tags, originalTags)) updates.tags = meta.tags;
@@ -684,9 +732,20 @@ export function initArticleEditor(root: HTMLElement) {
       return;
     }
     const meta = readMeta();
+    if (!meta.title) {
+      say("标题不能为空。");
+      titleInput.focus();
+      return;
+    }
+    const changeTitle = meta.title !== originalTitle;
     const changeDescription = meta.description !== originalDescription;
     const changeTags = !tagsEqual(meta.tags, originalTags);
-    if (body === original && !changeDescription && !changeTags) {
+    if (
+      body === original &&
+      !changeTitle &&
+      !changeDescription &&
+      !changeTags
+    ) {
       dirty = false;
       localSavedRevision = revision;
       firstDirty = 0;
@@ -694,6 +753,7 @@ export function initArticleEditor(root: HTMLElement) {
       discard.hidden = true;
       clearTimeout(localTimer);
       void forgetEdit(root.dataset.id!);
+      titleInput.value = meta.title;
       descriptionInput.value = meta.description;
       tagsInput.value = meta.tags.join(", ");
       say("正文未修改。");
@@ -711,6 +771,7 @@ export function initArticleEditor(root: HTMLElement) {
         images: session.images(),
         returnHeader: true,
       };
+      if (changeTitle) payload.title = meta.title;
       if (changeDescription) payload.description = meta.description;
       if (changeTags) payload.tags = meta.tags;
       const result = await fetch("/_access/edit", {
@@ -729,19 +790,21 @@ export function initArticleEditor(root: HTMLElement) {
           source: {
             path: source.path,
             header: returnedHeader,
+            title: meta.title,
             imageInfo: source.imageInfo,
           },
-          title: document.querySelector("main h1")!.textContent!.trim(),
-          description: session.editor
-            .getText()
-            .replace(/\s+/g, " ")
-            .trim()
-            .slice(0, 120),
+          title: meta.title,
+          description: meta.description,
+          tags: [...meta.tags],
           url: location.pathname,
           created: false,
           body,
           images: session.previewImages(),
-          meta: { description: meta.description, tags: meta.tags },
+          meta: {
+            title: meta.title,
+            description: meta.description,
+            tags: meta.tags,
+          },
         });
         session.markPublished();
         dirty = false;
@@ -750,12 +813,16 @@ export function initArticleEditor(root: HTMLElement) {
         firstDirty = 0;
         original = body;
         originalHeader = returnedHeader;
+        originalTitle = meta.title;
         originalDescription = meta.description;
         originalTags = [...meta.tags];
+        titleInput.value = meta.title;
         descriptionInput.value = meta.description;
         tagsInput.value = meta.tags.join(", ");
+        showTitle(meta.title);
         source.body = body;
         source.header = returnedHeader;
+        source.title = meta.title;
         source.description = meta.description;
         source.tags = [...meta.tags];
         void forgetEdit(root.dataset.id!);
@@ -767,7 +834,7 @@ export function initArticleEditor(root: HTMLElement) {
         );
       } else {
         const messages: Record<number, string> = {
-          400: "图片、简介或标签格式有误，请检查后重试。",
+          400: "标题、图片、简介或标签格式有误，请检查后重试。",
           401: "登录已过期，请先导出备份。",
           403: "没有发布权限，请重新登录。",
           409: "文章版本已变化，请先导出备份，再点右侧垃圾桶放弃草稿并刷新核对。",
@@ -798,6 +865,11 @@ export function initArticleEditor(root: HTMLElement) {
         if (cached) {
           if (!cached.source) return;
           source = { ...cached.source, body: cached.body };
+          source.title =
+            cached.meta?.title ??
+            cached.source.title ??
+            cached.title ??
+            source.title;
           if (cached.meta) {
             source.description = cached.meta.description;
             source.tags = cached.meta.tags;
@@ -812,6 +884,7 @@ export function initArticleEditor(root: HTMLElement) {
               if (response.ok && !response.redirected) {
                 const info = await response.json();
                 if (!cached.meta) {
+                  source.title = info.title ?? cached.title;
                   source.description = info.description ?? "";
                   source.tags = info.tags ?? [];
                 }
@@ -838,6 +911,7 @@ export function initArticleEditor(root: HTMLElement) {
         original = source.body;
         originalHeader = source.header;
         const folder = source.path.slice("src/content/posts/".length, -3);
+        const deployedTitle = source.title ?? "";
         const deployedDescription = source.description ?? "";
         const deployedTags = source.tags ?? [];
         const draft =
@@ -845,6 +919,7 @@ export function initArticleEditor(root: HTMLElement) {
           !draftIsRedundant(
             stored,
             source.body,
+            deployedTitle,
             deployedDescription,
             deployedTags
           )
@@ -870,16 +945,20 @@ export function initArticleEditor(root: HTMLElement) {
         if (draft) {
           original = draft.base;
           originalHeader = draft.baseHeader ?? source.header;
+          originalTitle = draft.baseTitle ?? deployedTitle;
           originalDescription = draft.baseDescription ?? deployedDescription;
           originalTags = [...(draft.baseTags ?? deployedTags)];
+          titleInput.value = draft.title ?? originalTitle;
           descriptionInput.value = draft.description ?? originalDescription;
           tagsInput.value = (draft.tags ?? originalTags).join(", ");
+          showTitle(titleInput.value);
           dirty = true;
           revision = 0;
           localSavedRevision = 0;
           firstDirty = 0;
         } else {
-          setMetaBaseline(deployedDescription, deployedTags);
+          setMetaBaseline(deployedTitle, deployedDescription, deployedTags);
+          showTitle(deployedTitle);
         }
         if (cached) published = true;
         if (draft) {
@@ -887,6 +966,8 @@ export function initArticleEditor(root: HTMLElement) {
             draft.base === source.body &&
             (draft.baseHeader === undefined ||
               draft.baseHeader === source.header) &&
+            (draft.baseTitle === undefined ||
+              draft.baseTitle === deployedTitle) &&
             (draft.baseDescription === undefined ||
               draft.baseDescription === deployedDescription) &&
             (draft.baseTags === undefined ||

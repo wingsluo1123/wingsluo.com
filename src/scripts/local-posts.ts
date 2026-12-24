@@ -6,6 +6,7 @@ type Post = {
   id: string;
   title: string;
   description: string;
+  tags?: string[];
   body: string;
   images: Record<string, string>;
   url: string;
@@ -13,9 +14,10 @@ type Post = {
   source?: {
     path: string;
     header: string;
+    title?: string;
     imageInfo?: Record<string, EditorImageInfo>;
   };
-  meta?: { description: string; tags: string[] };
+  meta?: { title?: string; description: string; tags: string[] };
 };
 type Copy = Post & { time: number };
 const store = createStore("wingsluo-published", "posts");
@@ -185,8 +187,15 @@ export function watchDeployment(
           redirect: "error",
           signal,
         });
-        const body = response.ok ? (await response.json()).body : null;
-        if (body === post.body || (post.created && body === "\n" + post.body)) {
+        const info = response.ok ? await response.json() : null;
+        const body = info?.body ?? null;
+        // Existing articles must wait for the header (title/description/tags)
+        // too: a metadata-only publish has the same body as the old deployment.
+        if (
+          post.source
+            ? info?.header === post.source.header && body === post.body
+            : body === post.body || (post.created && body === "\n" + post.body)
+        ) {
           await forget(post);
           if (!signal.aborted && !(await localPost(post.id))) ready();
           return;
@@ -233,7 +242,18 @@ export async function showLocalPosts(
     const link = row.querySelector("a")!;
     link.textContent = post.title;
     link.href = post.created ? previewUrl(post.id) : post.url;
-    row.querySelector("p")!.textContent = post.description;
+    // Older saved copies held a body excerpt at the top level; their metadata
+    // still has the authored description and tags.
+    row.querySelector("[data-description]")!.textContent =
+      post.meta?.description ?? post.description;
+    const tagList = row.querySelector<HTMLElement>("[data-tags]")!;
+    const tags = post.meta?.tags ?? post.tags ?? [];
+    for (const tag of tags) {
+      const item = document.createElement("span");
+      item.textContent = "# " + tag;
+      tagList.append(item);
+    }
+    tagList.hidden = tags.length === 0;
     row.querySelector("time")!.textContent =
       new Date(post.time).toLocaleString("zh-CN", {
         month: "numeric",

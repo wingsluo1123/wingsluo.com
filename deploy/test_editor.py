@@ -179,6 +179,10 @@ class EditorTests(unittest.TestCase):
             'modDatetime: 2026-11-24T12:00:00+08:00\n'
             'typora-copy-images-to: ../../../public/images/test\n'
             '---\n')
+        renamed = self.update_header(header, title='新标题：计网 "复习" #1')
+        self.assertIn('title: "新标题：计网 \\"复习\\" #1"\n', renamed)
+        self.assertIn('description: >-\n  old long\n  description\n', renamed)
+        self.assertIn('tags:\n  - old\n  - "two words"\n', renamed)
         # Only the changed field is rewritten.
         only_tags = self.update_header(header, tags='a, b，a')
         self.assertIn('description: >-\n  old long\n  description\n', only_tags)
@@ -189,7 +193,9 @@ class EditorTests(unittest.TestCase):
             '---\ntitle: T\ndescription: ""\ntags: []\n---\n')
         for kwargs in [dict(tags='x' * 41), dict(tags=['t' + str(i) for i in range(16)]),
                        dict(tags=['a/b']), dict(tags=['—']), dict(tags=5),
-                       dict(description='x' * 501), dict(description=5)]:
+                       dict(description='x' * 501), dict(description=5),
+                       dict(title=''), dict(title='   '), dict(title='x' * 161),
+                       dict(title='第一行\n第二行'), dict(title='bad\x00title'), dict(title=5)]:
             with self.assertRaises(ValueError):
                 self.update_header(header, **kwargs)
 
@@ -198,8 +204,8 @@ class EditorTests(unittest.TestCase):
         self.source["header"] = header
         self.raw = header + "Old"
         self.assertEqual(self.publish(self.source, "Old", "新正文", "test", {},
-                                      description="新简介", tags="学习, AI, 学习"), 204)
-        expected = self.update_header(header, description="新简介", tags=["学习", "AI"])
+                                      title="新计网标题", description="新简介", tags="学习, AI, 学习"), 204)
+        expected = self.update_header(header, title="新计网标题", description="新简介", tags=["学习", "AI"])
         self.assertEqual(self.raw, expected + "新正文")
         self.assertEqual(self.calls[-1][0], "PUT")
         self.assertEqual(self.calls[-1][2]["branch"], "feat/astropaper-blog")
@@ -209,6 +215,7 @@ class EditorTests(unittest.TestCase):
                                       expected_header=expected, tags=["复习"]), 204)
         only_tags = self.update_header(expected, tags=["复习"])
         self.assertEqual(self.raw, only_tags + "再改正文")
+        self.assertIn('title: "新计网标题"\n', self.raw)
         self.assertIn('description: "新简介"\n', self.raw)
         self.assertEqual(self.source["header"], only_tags)
 

@@ -9,6 +9,7 @@ export async function getStaticPaths() {
       params: { id: p.id },
       props: {
         path: p.filePath!,
+        title: p.data.title,
         description: p.data.description ?? "",
         tags: p.data.tags ?? [],
       },
@@ -18,7 +19,7 @@ export async function getStaticPaths() {
 export async function GET({
   props,
 }: {
-  props: { path: string; description: string; tags: string[] };
+  props: { path: string; title: string; description: string; tags: string[] };
 }) {
   const raw = (await readFile(props.path, "utf8")).replaceAll("\r\n", "\n");
   const header = raw.match(/^---\n[\s\S]*?\n---[ \t]*\n/)?.[0];
@@ -27,6 +28,7 @@ export async function GET({
     path: props.path,
     header,
     body: raw.slice(header.length),
+    title: props.title,
     description: props.description,
     tags: props.tags,
   });

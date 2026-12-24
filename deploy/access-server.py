@@ -100,7 +100,16 @@ def clean_description(description):
     return description.strip()
 
 
-def update_header(header, description=None, tags=None):
+def clean_title(title):
+    if not isinstance(title, str):
+        raise ValueError('Invalid title')
+    title = title.strip()
+    if not title or len(title) > 160 or any(ord(char) < 32 or ord(char) == 127 for char in title):
+        raise ValueError('Invalid title')
+    return title
+
+
+def update_header(header, title=None, description=None, tags=None):
     """Rewrite only the requested top-level frontmatter fields.
 
     Other fields, their order and all untouched formatting stay byte-for-byte
@@ -119,6 +128,8 @@ def update_header(header, description=None, tags=None):
         else:
             fields.append([None, [line]])
     updates = {}
+    if title is not None:
+        updates['title'] = 'title: ' + json.dumps(clean_title(title), ensure_ascii=False) + '\n'
     if description is not None:
         updates['description'] = 'description: ' + json.dumps(
             clean_description(description), ensure_ascii=False) + '\n'
@@ -133,14 +144,14 @@ def update_header(header, description=None, tags=None):
                 seen.add(key)
         else:
             output.extend(block)
-    for key in ('description', 'tags'):
+    for key in ('title', 'description', 'tags'):
         if key in updates and key not in seen:
             output.append(updates[key])
     return lines[0] + ''.join(output) + lines[-1]
 
 
 def publish(source, original, body, token, images, expected_header=None,
-            description=None, tags=None):
+            title=None, description=None, tags=None):
     path = source['path']
     if not re.fullmatch(r'src/content/posts/(?:[\w-]+/)*[\w-]+\.md', path):
         return 400
@@ -177,8 +188,8 @@ def publish(source, original, body, token, images, expected_header=None,
             # Use the repository's current header, not the deployed page's copy:
             # another edit may already be committed while deployment is pending.
             header = current_header
-    if description is not None or tags is not None:
-        header = update_header(header, description=description, tags=tags)
+    if title is not None or description is not None or tags is not None:
+        header = update_header(header, title=title, description=description, tags=tags)
     source['header'] = header
     text = header + body
     if not files:
@@ -241,8 +252,7 @@ def delete_article(source, original, expected_header, token):
 
 def new_header(title, tags, description):
     labels = clean_tags(tags)
-    if not title:
-        raise ValueError('Invalid title')
+    title = clean_title(title)
     date = datetime.now(timezone(timedelta(hours=8))).isoformat(timespec='seconds')
     fields = {'title': title, 'description': description or title, 'tags': labels, 'draft': False}
     lines = [key + ': ' + json.dumps(value, ensure_ascii=False) for key, value in fields.items()]
@@ -452,6 +462,7 @@ class AccessHandler(BaseHTTPRequestHandler):
             result = publish(
                 source, data['original'], data['body'], TOKEN_FILE.read_text().strip(),
                 data.get('images', {}), expected_header=expected,
+                title=data['title'] if 'title' in data else None,
                 description=data['description'] if 'description' in data else None,
                 tags=data['tags'] if 'tags' in data else None)
             if result == 204 and data.get('returnHeader'):
