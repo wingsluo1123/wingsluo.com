@@ -152,12 +152,31 @@ $$
 
 ![配图](/images/iot-control/1b3df6e09e7b771a268793a6332743bc995d6d76a986b438283f2b41b8df9b35.webp)
 
+**阻尼判断**
+
+![配图](/images/iot-control/41e41e87e2e571d1bc880ff4685ff812f366453435feb69e610e3006feace98c.webp)
+
+**阻尼意味着什么**
+
+![配图](/images/iot-control/53d0eb96106b7dca61e037d0d971e816e0cd2cfe3144f2aefbe225aa74cdd99b.webp)
+
+假如 $G(s)=\\frac{2}{s^2+3s}$
+
+那么计算得阻尼系数约等于1.061，过阻尼，也就是**不会来回振荡，而是慢慢回到稳态**
+
 上面这个，**注意：如果某条回路上没有放油组件，那么就视为 1，相当于增益为 1**
 
 
 
+**以下是一些习题，小测卷子**
+
+![配图](/images/iot-control/5bbea31a959cbd2f35d0ac0715cdb16646e3a6a01a4476fdba04c4de74fd303b.webp)
+
+![配图](/images/iot-control/fbc634882f0d27818cf30d3e06a2422360ef9b43f288386490f7723ed255074d.webp)
+
 待解决的问题：  
-学习如何求出稳态误差
+学习如何求出稳态误差  
+做一遍小测的卷子
 
 ## 第五章
 
