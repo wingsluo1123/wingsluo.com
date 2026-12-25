@@ -96,11 +96,19 @@ typora-copy-images-to: ../../../public/images/iot-control
 
 **如何判断系统稳定性**
 
-![物联网控制笔记配图 34](/_optimized-images/d5b8b0d17d72932d-915.webp)  
+![配图](/images/iot-control/e3eeb333208304785c233792682f1c5e72f18bec0b0d81e90451053c43b4bb68.webp)
+
+解答：
+
+![配图](/images/iot-control/bf3254cbb99cdad606027969f2cb8ef9ae4ae3052064580e30738a32fb08188d.webp)
+
+$$y(\\infty)=G(0)=\\frac13$$
+
+这里需要重新拾起高数知识，算了现在先会做题再说吧。。
+
 判断方法：  
 1 （对于1阶和2阶的微分方程）直接看**微分方程**的系数，如果都是正的，那么肯定稳定，有一个负数，绝对不稳定。**注意这里是看微分方程的系数，不是特征函数的系数啊，期中考痛失一道大题**  
 2 以**传递函数**分母为特征函数，令之为0，看特征根的**实部**，也就是看**极点的实部**，如果都是负的，那么稳定；如果是复域的，那么只看实部，实部是负的就是稳定的，如果是零，工程上视为不稳定。  
-
 
 这是一些**习题**例题和解答过程：
 
@@ -120,10 +128,30 @@ typora-copy-images-to: ../../../public/images/iot-control
 要这样拆并待定系数：  
 ![配图](/images/iot-control/1a757ab3810f63ac4fc2811453346b620dab2e21818b6a0862c354afa36d1141.webp)
 
+**结构图**
+
+一些变换法则
+
+![配图](/images/iot-control/b30490c69b90df56ab6da57f668271f72cbb946cd5baf45a360655ebe44c49eb.webp)
+
+![配图](/images/iot-control/05b0861597720cf4b05c60b0b5c8b6e470e0c476c194f804e8aaefea41536754.webp)
+
+简单理解为 开环通路就是把前向通路和反馈通路的组件都**串联起来**
+
+小习题
+
+![配图](/images/iot-control/7f95bb11881bb0123c7370fd004746525215b31e573ac0dc9b4c232c6311faa2.webp)
+
+上面这个常规的。
+
+![配图](/images/iot-control/1b3df6e09e7b771a268793a6332743bc995d6d76a986b438283f2b41b8df9b35.webp)
+
+上面这个，**注意：如果某条回路上没有放油组件，那么就视为 1**
+
+
+
 待解决的问题：  
-完成所有的例题 bingo  
-学习如何求出稳态误差  
-学习终值定理
+学习如何求出稳态误差
 
 ## 第五章
 
