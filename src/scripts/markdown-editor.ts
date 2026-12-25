@@ -13,6 +13,7 @@ import type { Node } from "@tiptap/pm/model";
 import { closeHistory } from "@tiptap/pm/history";
 import type { KatexOptions } from "katex";
 import { marked } from "marked";
+import { normalizeLatex } from "@/utils/normalizeLatex";
 
 export type EditorImageInfo = {
   width: number;
@@ -52,6 +53,18 @@ function findInlineMath(text: string): InputRuleMatch | null {
   return null;
 }
 
+function normalizeMathNodes(nodes: JSONContent[]) {
+  for (const node of nodes) {
+    if (
+      (node.type === "inlineMath" || node.type === "blockMath") &&
+      typeof node.attrs?.latex === "string"
+    )
+      node.attrs.latex = normalizeLatex(node.attrs.latex);
+    if (node.content) normalizeMathNodes(node.content);
+  }
+  return nodes;
+}
+
 // Keep the exact syntax of untouched blocks (including Typora HTML and downloads).
 function loadBlocks(editor: Editor, body: string) {
   const markdown = editor.markdown!;
@@ -64,7 +77,7 @@ function loadBlocks(editor: Editor, body: string) {
       separators[blocks.length] += token.raw;
       continue;
     }
-    const nodes = markdown.parse(text).content ?? [];
+    const nodes = normalizeMathNodes(markdown.parse(text).content ?? []);
     if (nodes.length !== 1)
       throw new Error("文章包含暂不支持的格式，未修改原文。");
     // Tiptap parses a standalone image as a block even with inline images enabled.
@@ -269,8 +282,9 @@ export function createEditor(
             new InputRule({
               find: findInlineMath,
               handler: ({ state, range, match }) => {
-                const latex = match.data?.latex;
-                if (typeof latex !== "string") return null;
+                const raw = match.data?.latex;
+                if (typeof raw !== "string") return null;
+                const latex = normalizeLatex(raw);
                 state.tr.replaceWith(
                   range.from,
                   range.to,
@@ -291,7 +305,7 @@ export function createEditor(
             new InputRule({
               find: /^\$\$([^$]+?)\$\$$/,
               handler: ({ state, range, match }) => {
-                const latex = match[1].trim();
+                const latex = normalizeLatex(match[1].trim());
                 if (!latex) return;
                 const { tr } = state;
                 const $from = state.doc.resolve(range.from);
@@ -337,9 +351,29 @@ export function createEditor(
         const files = Array.from(event.clipboardData?.files ?? []).filter(f =>
           f.type.startsWith("image/")
         );
-        if (!files.length) return false;
-        addFiles(files, view.state.selection.from);
-        return true;
+        if (files.length) {
+          addFiles(files, view.state.selection.from);
+          return true;
+        }
+        const text = event.clipboardData?.getData("text/plain") ?? "";
+        if (!text || (!findInlineMath(text) && !/\$\$[\s\S]+?\$\$/.test(text)))
+          return false;
+        const parsed = editor.markdown?.parse(text);
+        if (!parsed?.content?.length) return false;
+        const nodes = normalizeMathNodes(parsed.content);
+        // A single paragraph is inline content (for example pasting "$x$"
+        // into a sentence); block nodes can be inserted normally.
+        const content =
+          nodes.length === 1 &&
+          nodes[0].type === "paragraph" &&
+          nodes[0].content?.some(node => node.type === "inlineMath")
+            ? nodes[0].content
+            : nodes;
+        return editor
+          .chain()
+          .focus()
+          .insertContentAt(view.state.selection.from, content)
+          .run();
       },
       scrollMargin: { top: 20, right: 0, bottom: 110, left: 0 },
       handleDrop(view, event, _, moved) {
@@ -401,7 +435,7 @@ export function createEditor(
     event => {
       event.preventDefault();
       if (!mathDialog || !mathInput || !mathError || !mathModes) return;
-      const latex = mathInput.value.trim();
+      const latex = normalizeLatex(mathInput.value.trim());
       if (!latex) {
         mathError.textContent = "请输入 LaTeX 公式。";
         mathError.hidden = false;

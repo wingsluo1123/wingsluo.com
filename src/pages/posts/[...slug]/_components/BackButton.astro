@@ -11,18 +11,71 @@ const t = useTranslations(locale);
 
 {
   config.features.showBackButton && (
-    <div class="app-layout flex items-center justify-start">
-      <LinkButton
-        id="back-button"
-        href={getRelativeLocaleUrl(locale, "")}
-        class="focus-outline hover:text-foreground/75 -ms-2 mt-8 mb-2"
-      >
-        <IconChevronLeft class="inline-block size-6 rtl:rotate-180" />
-        <span>{t.post.goBack}</span>
-      </LinkButton>
-    </div>
+    <LinkButton
+      id="back-button"
+      href={getRelativeLocaleUrl(locale, "")}
+      class="focus-outline"
+      title={t.post.goBack}
+      aria-label={t.post.goBack}
+    >
+      <IconChevronLeft class="size-6 rtl:rotate-180" aria-hidden="true" />
+      <span class="sr-only">{t.post.goBack}</span>
+    </LinkButton>
   )
 }
+
+<style>
+  #back-button {
+    position: fixed;
+    z-index: 45;
+    top: calc(env(safe-area-inset-top, 0px) + 4.5rem);
+    left: 0.75rem;
+    display: grid;
+    width: 2.75rem;
+    height: 2.75rem;
+    place-items: center;
+    border: 1px solid var(--border);
+    border-radius: 9999px;
+    background: var(--background);
+    color: var(--accent);
+    box-shadow: 0 4px 18px #0002;
+    transition:
+      transform 0.15s,
+      color 0.15s,
+      background-color 0.15s;
+  }
+  #back-button:hover {
+    transform: translateY(-1px);
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+  /* Below the desktop rail, reserve a left gutter so the floating button
+     never covers headings, text, formulas, tables or images. */
+  :global(main#main-content.has-floating-back) {
+    padding-inline-start: 4rem;
+  }
+  @media (min-width: 40rem) {
+    #back-button {
+      top: calc(env(safe-area-inset-top, 0px) + 5.25rem);
+    }
+  }
+  @media (min-width: 60rem) {
+    #back-button {
+      left: max(0.75rem, calc((100vw - 48rem) / 2 - 3.5rem));
+    }
+    :global(main#main-content.has-floating-back) {
+      padding-inline-start: 1rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #back-button {
+      transition: none;
+    }
+    #back-button:hover {
+      transform: none;
+    }
+  }
+</style>
 
 <script>
   function updateGoBackUrl() {

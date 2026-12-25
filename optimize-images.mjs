@@ -13,7 +13,7 @@ const publicDir = path.join(root, "public");
 const outputDir = path.join(dist, "_optimized-images");
 const widths = [480, 960, 1600];
 const quality = 82;
-const sizes = "(min-width: 48rem) 46rem, calc(100vw - 2rem)";
+const sizes = "(min-width: 60rem) 46rem, calc(100vw - 5rem)";
 const concurrency = 4;
 
 async function listHtml(dir) {

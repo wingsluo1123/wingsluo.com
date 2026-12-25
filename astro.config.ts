@@ -18,6 +18,7 @@ import {
 } from "@shikijs/transformers";
 import { transformerFileName } from "./src/utils/transformers/fileName";
 import { rehypeTableWrapper } from "./src/utils/rehypeTableWrapper";
+import { remarkNormalizeLatex } from "./src/utils/normalizeLatex";
 import {
   inlineTocDeprecation,
   rehypeInlineToc,
@@ -48,7 +49,7 @@ export default defineConfig({
     // stay in package.json so a customised config importing them still builds,
     // and are removed in v8.
     processor: unified({
-      remarkPlugins: [remarkMath],
+      remarkPlugins: [remarkMath, remarkNormalizeLatex],
       rehypePlugins: [
         rehypeHeadingIds,
         rehypeInlineToc,
