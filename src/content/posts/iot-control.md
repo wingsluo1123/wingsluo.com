@@ -102,7 +102,13 @@ typora-copy-images-to: ../../../public/images/iot-control
 
 ![配图](/images/iot-control/bf3254cbb99cdad606027969f2cb8ef9ae4ae3052064580e30738a32fb08188d.webp)
 
-$$y(\\infty)=G(0)=\\frac13$$
+由终值定理得：
+
+$$
+$$y(\infty)=G(0)=\frac13$$
+$$
+
+![配图](/images/iot-control/f69237d781bba2964477057cdbff0aa96dc10e2c6e74181a4a4f12a44e80dd21.webp)
 
 这里需要重新拾起高数知识，算了现在先会做题再说吧。。
 
@@ -146,7 +152,7 @@ $$y(\\infty)=G(0)=\\frac13$$
 
 ![配图](/images/iot-control/1b3df6e09e7b771a268793a6332743bc995d6d76a986b438283f2b41b8df9b35.webp)
 
-上面这个，**注意：如果某条回路上没有放油组件，那么就视为 1**
+上面这个，**注意：如果某条回路上没有放油组件，那么就视为 1，相当于增益为 1**
 
 
 
