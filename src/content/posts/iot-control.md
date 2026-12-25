@@ -172,6 +172,17 @@ $$
 
 ![配图](/images/iot-control/5bbea31a959cbd2f35d0ac0715cdb16646e3a6a01a4476fdba04c4de74fd303b.webp)
 
+如何求**稳态误差**
+
+当系统框图是负反馈的时候，我们去尝试求稳态误差  
+yd可以理解为希望系统输出的值是yd，也就是希望y(t)=yd，但是实际情况不一定是这样，我们需要去求出误差。  
+我们假设e=yd-y(t)是误差，拉氏变换后是这样E(s)=Yd(s)-Y(s)，把Y(s)消掉，得到一个，只含有s的方程，  
+接下来我们根据闭环传递函数的是否稳定去求结果，如果稳定，那么就可以用终值定理去求出E(s)的终值，也就是e(∞)的值
+
+$$
+[ \begin{aligned} G(s)&=\frac{1}{s^{2}+5s+5}, & Y_d(s)&=\mathcal L{u(t)}=\frac{1}{s} \[6pt] \Phi(s)&=\frac{Y(s)}{Y_d(s)} =\frac{G(s)}{1+G(s)} =\frac{1}{s^{2}+5s+6} \[6pt] s^{2}+5s+6&=(s+2)(s+3)=0 \[4pt] s_1&=-2<0, & s_2&=-3<0 \[6pt] E(s)&=Y_d(s)-Y(s) =\frac{Y_d(s)}{1+G(s)} =\frac{1}{s}\cdot \frac{s^{2}+5s+5}{s^{2}+5s+6} \[6pt] e_{ss} &=\lim_{t\to\infty}e(t) =\lim_{s\to0}sE(s) \[4pt] &=\lim_{s\to0} \frac{s^{2}+5s+5}{s^{2}+5s+6} =\frac{5}{6} \[6pt] y(\infty)&=y_d(\infty)-e_{ss} =1-\frac{5}{6} =\frac{1}{6} \[6pt] \boxed{,e_{ss}&=\frac{5}{6},} \end{aligned} ]
+$$
+
 ![配图](/images/iot-control/fbc634882f0d27818cf30d3e06a2422360ef9b43f288386490f7723ed255074d.webp)
 
 待解决的问题：  
