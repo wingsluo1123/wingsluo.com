@@ -79,6 +79,7 @@ const { id, compose = false, toc = true } = Astro.props;
     >
     <button data-bold title="加粗" aria-label="加粗"><b>B</b></button>
     <button data-heading title="二级标题" aria-label="二级标题">H₂</button>
+    <button data-math title="插入数学公式" aria-label="插入数学公式">∑</button>
     <button data-export title="导出 Markdown" aria-label="导出 Markdown"
       ><svg viewBox="0 0 24 24"
         ><path d="M12 3v13m-5-5 5 5 5-5M4 16v4h16v-4"></path></svg
@@ -93,6 +94,45 @@ const { id, compose = false, toc = true } = Astro.props;
     }
     <button data-save disabled>{compose ? "发布" : "保存并发布"}</button>
   </div>
+  <dialog
+    data-math-dialog
+    class="math-dialog"
+    aria-labelledby="math-dialog-title"
+  >
+    <form data-math-form>
+      <h2 id="math-dialog-title" data-math-title>插入数学公式</h2>
+      <fieldset data-math-modes>
+        <legend>公式类型</legend>
+        <label
+          ><input
+            type="radio"
+            name="math-mode"
+            value="inline"
+            checked
+          />行内公式</label
+        >
+        <label
+          ><input type="radio" name="math-mode" value="block" />独立公式</label
+        >
+      </fieldset>
+      <label class="math-input"
+        >LaTeX 源码<textarea
+          data-math-latex
+          rows="5"
+          spellcheck="false"
+          autocomplete="off"
+          placeholder="例如：E = mc^2"></textarea>
+      </label>
+      <div data-math-help>
+        行内公式可输入 <code>$...$</code>，独立公式输入 <code>$$...$$</code>。
+      </div>
+      <div data-math-error role="alert" hidden></div>
+      <div class="math-actions">
+        <button type="button" data-math-cancel>取消</button>
+        <button type="submit" data-math-confirm>插入</button>
+      </div>
+    </form>
+  </dialog>
   <p role="status" aria-live="polite"></p>
 </article-editor>
 <script>
@@ -172,6 +212,126 @@ const { id, compose = false, toc = true } = Astro.props;
     width: auto;
     padding-inline: 0.5rem;
     color: var(--accent);
+  }
+  .math-dialog {
+    box-sizing: border-box;
+    width: min(34rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    background: var(--background);
+    color: var(--foreground);
+    box-shadow: 0 20px 60px #0005;
+  }
+  .math-dialog::backdrop {
+    background: #0008;
+    backdrop-filter: blur(2px);
+  }
+  .math-dialog form {
+    display: grid;
+    gap: 0.8rem;
+    padding: 1.1rem;
+  }
+  .math-dialog h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+  .math-dialog [data-math-modes] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .math-dialog [data-math-modes] legend {
+    margin-bottom: 0.35rem;
+    color: var(--muted-foreground);
+    font-size: 0.85rem;
+  }
+  .math-dialog [data-math-modes] label {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    cursor: pointer;
+  }
+  .math-dialog input[type="radio"] {
+    width: auto;
+    height: auto;
+    margin: 0;
+    accent-color: var(--accent);
+  }
+  .math-dialog .math-input {
+    display: grid;
+    gap: 0.35rem;
+    color: var(--muted-foreground);
+    font-size: 0.9rem;
+  }
+  .math-dialog textarea {
+    width: 100%;
+    min-height: 6.5rem;
+    resize: vertical;
+    padding: 0.55rem 0.65rem;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+  .math-dialog textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  .math-dialog [data-math-help] {
+    color: var(--muted-foreground);
+    font-size: 0.82rem;
+    line-height: 1.5;
+  }
+  .math-dialog [data-math-help] code {
+    padding: 0.1rem 0.3rem;
+    border-radius: 0.25rem;
+    background: var(--muted);
+    color: var(--foreground);
+    font-size: 0.95em;
+  }
+  .math-dialog [data-math-error] {
+    color: var(--color-red-500, #e5484d);
+    font-size: 0.85rem;
+  }
+  .math-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+  .math-dialog button {
+    width: auto;
+    height: auto;
+    padding: 0.5rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: 0.6rem;
+    background: var(--background);
+    color: var(--foreground);
+  }
+  .math-dialog button:enabled:hover,
+  .math-dialog button:focus-visible {
+    color: var(--accent);
+    background: var(--muted);
+  }
+  .math-dialog [data-math-confirm] {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+  .math-dialog [data-math-confirm]:enabled:hover,
+  .math-dialog [data-math-confirm]:focus-visible {
+    color: var(--accent-foreground);
+    background: var(--accent);
+    filter: brightness(1.1);
   }
   @media (max-width: 360px) {
     [data-compose] .bar button {
@@ -272,6 +432,29 @@ const { id, compose = false, toc = true } = Astro.props;
   }
   [data-document] :global(.ProseMirror-selectednode) {
     outline: 2px solid var(--accent);
+  }
+  [data-document] :global(.tiptap-mathematics-render--editable) {
+    cursor: pointer;
+    border-radius: 0.3rem;
+    transition:
+      background-color 0.15s,
+      box-shadow 0.15s;
+  }
+  [data-document] :global(.tiptap-mathematics-render--editable:hover) {
+    background: var(--muted);
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+  [data-document] :global(.tiptap .katex) {
+    font-size: 1.05em;
+  }
+  [data-document] :global(.tiptap .katex-display) {
+    overflow-x: auto;
+    overflow-y: hidden;
+    margin: 0.75rem 0;
+    padding-block: 0.25rem;
+  }
+  [data-document] :global(.tiptap [data-type="block-math"]) {
+    margin-block: 0.75rem;
   }
   [data-document] :global(pre) {
     background: var(--muted);

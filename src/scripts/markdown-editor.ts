@@ -1,10 +1,17 @@
-import { Editor, type JSONContent } from "@tiptap/core";
+import {
+  Editor,
+  InputRule,
+  type InputRuleMatch,
+  type JSONContent,
+} from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
 import ImageExtension from "@tiptap/extension-image";
+import { BlockMath, InlineMath } from "@tiptap/extension-mathematics";
 import { TableKit } from "@tiptap/extension-table";
 import { Markdown } from "@tiptap/markdown";
 import type { Node } from "@tiptap/pm/model";
 import { closeHistory } from "@tiptap/pm/history";
+import type { KatexOptions } from "katex";
 import { marked } from "marked";
 
 export type EditorImageInfo = {
@@ -15,6 +22,35 @@ export type EditorImageInfo = {
   srcset?: string;
   sizes?: string;
 };
+
+const KATEX_OPTIONS = {
+  throwOnError: false,
+  strict: "ignore",
+} satisfies KatexOptions;
+
+// Use ordinary Markdown dollars: $...$ is inline and $$...$$ is a block.
+// The official Tiptap nodes handle parsing, serialization and KaTeX rendering;
+// only their double/triple-dollar typing shortcuts need this Markdown adapter.
+function findInlineMath(text: string): InputRuleMatch | null {
+  const pattern = /\$([^$\n]+?)\$/g;
+  let match: RegExpExecArray | null;
+  while ((match = pattern.exec(text)) !== null) {
+    const index = match.index;
+    const latex = match[1];
+    const before = text[index - 1];
+    const after = text[pattern.lastIndex];
+    const invalid =
+      before === "$" ||
+      before === "\\" ||
+      after === "$" ||
+      (after !== undefined && /\d/.test(after)) ||
+      !latex.trim() ||
+      latex !== latex.trim();
+    if (!invalid) return { index, text: match[0], data: { latex } };
+    pattern.lastIndex = index + 1;
+  }
+  return null;
+}
 
 // Keep the exact syntax of untouched blocks (including Typora HTML and downloads).
 function loadBlocks(editor: Editor, body: string) {
@@ -131,7 +167,47 @@ export function createEditor(
     );
   }
   const published = new Set<string>();
-  const editor = new Editor({
+  let editor: Editor;
+  let mathEditing: { kind: "inline" | "block"; pos: number } | undefined;
+  const root = mount.closest<HTMLElement>("article-editor");
+  const mathDialog =
+    root?.querySelector<HTMLDialogElement>("[data-math-dialog]");
+  const mathForm =
+    mathDialog?.querySelector<HTMLFormElement>("[data-math-form]");
+  const mathInput =
+    mathDialog?.querySelector<HTMLTextAreaElement>("[data-math-latex]");
+  const mathTitle = mathDialog?.querySelector<HTMLElement>("[data-math-title]");
+  const mathModes = mathDialog?.querySelector<HTMLElement>("[data-math-modes]");
+  const mathError = mathDialog?.querySelector<HTMLElement>("[data-math-error]");
+  const mathConfirm = mathDialog?.querySelector<HTMLButtonElement>(
+    "[data-math-confirm]"
+  );
+
+  function openMathDialog(
+    kind: "inline" | "block" = "inline",
+    pos?: number,
+    latex = ""
+  ) {
+    if (!mathDialog || !mathInput || !mathTitle || !mathModes || !mathError)
+      return;
+    mathEditing = pos === undefined ? undefined : { kind, pos };
+    mathTitle.textContent = mathEditing ? "编辑数学公式" : "插入数学公式";
+    if (mathConfirm) mathConfirm.textContent = mathEditing ? "更新" : "插入";
+    for (const radio of mathModes.querySelectorAll<HTMLInputElement>(
+      'input[type="radio"]'
+    )) {
+      radio.checked = radio.value === kind;
+      radio.disabled = !!mathEditing;
+    }
+    mathInput.value = latex;
+    mathError.hidden = true;
+    mathError.textContent = "";
+    mathDialog.showModal();
+    mathInput.focus();
+    if (mathEditing) mathInput.select();
+  }
+
+  editor = new Editor({
     element: mount,
     extensions: [
       StarterKit.configure({
@@ -187,6 +263,69 @@ export function createEditor(
           ];
         },
       }).configure({ inline: true }),
+      InlineMath.extend({
+        addInputRules() {
+          return [
+            new InputRule({
+              find: findInlineMath,
+              handler: ({ state, range, match }) => {
+                const latex = match.data?.latex;
+                if (typeof latex !== "string") return null;
+                state.tr.replaceWith(
+                  range.from,
+                  range.to,
+                  this.type.create({ latex })
+                );
+              },
+            }),
+          ];
+        },
+      }).configure({
+        katexOptions: KATEX_OPTIONS,
+        onClick: (node, pos) =>
+          openMathDialog("inline", pos, String(node.attrs.latex ?? "")),
+      }),
+      BlockMath.extend({
+        addInputRules() {
+          return [
+            new InputRule({
+              find: /^\$\$([^$]+?)\$\$$/,
+              handler: ({ state, range, match }) => {
+                const latex = match[1].trim();
+                if (!latex) return;
+                const { tr } = state;
+                const $from = state.doc.resolve(range.from);
+                const consumesHostTextblock =
+                  $from.depth > 0 &&
+                  $from.parent.isTextblock &&
+                  range.from === $from.start() &&
+                  range.to === $from.end();
+                const canReplaceHostTextblock =
+                  consumesHostTextblock &&
+                  $from
+                    .node(-1)
+                    .canReplaceWith(
+                      $from.index(-1),
+                      $from.indexAfter(-1),
+                      this.type
+                    );
+                const replacementRange = canReplaceHostTextblock
+                  ? { from: $from.before(), to: $from.after() }
+                  : range;
+                tr.replaceWith(
+                  replacementRange.from,
+                  replacementRange.to,
+                  this.type.create({ latex })
+                );
+              },
+            }),
+          ];
+        },
+      }).configure({
+        katexOptions: KATEX_OPTIONS,
+        onClick: (node, pos) =>
+          openMathDialog("block", pos, String(node.attrs.latex ?? "")),
+      }),
     ],
     editorProps: {
       attributes: {
@@ -225,6 +364,74 @@ export function createEditor(
     editor.destroy();
     throw err;
   }
+  const mathController = new AbortController();
+  const { signal: mathSignal } = mathController;
+  root?.querySelector<HTMLButtonElement>("[data-math]")?.addEventListener(
+    "click",
+    event => {
+      event.preventDefault();
+      openMathDialog();
+    },
+    { signal: mathSignal }
+  );
+  mathDialog
+    ?.querySelector("[data-math-cancel]")
+    ?.addEventListener("click", () => mathDialog.close(), {
+      signal: mathSignal,
+    });
+  mathDialog?.addEventListener(
+    "close",
+    () => {
+      mathEditing = undefined;
+    },
+    { signal: mathSignal }
+  );
+  mathInput?.addEventListener(
+    "keydown",
+    event => {
+      if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+        event.preventDefault();
+        mathForm?.requestSubmit();
+      }
+    },
+    { signal: mathSignal }
+  );
+  mathForm?.addEventListener(
+    "submit",
+    event => {
+      event.preventDefault();
+      if (!mathDialog || !mathInput || !mathError || !mathModes) return;
+      const latex = mathInput.value.trim();
+      if (!latex) {
+        mathError.textContent = "请输入 LaTeX 公式。";
+        mathError.hidden = false;
+        mathInput.focus();
+        return;
+      }
+      const selected = mathModes.querySelector<HTMLInputElement>(
+        'input[type="radio"]:checked'
+      )?.value;
+      const kind =
+        mathEditing?.kind ?? (selected === "block" ? "block" : "inline");
+      const editing = mathEditing;
+      mathDialog.close();
+      editor.commands.focus();
+      if (editing) {
+        if (kind === "inline")
+          editor.commands.updateInlineMath({ latex, pos: editing.pos });
+        else editor.commands.updateBlockMath({ latex, pos: editing.pos });
+      } else if (kind === "inline") {
+        editor.commands.insertInlineMath({ latex });
+      } else {
+        editor.commands.insertBlockMath({ latex });
+      }
+    },
+    { signal: mathSignal }
+  );
+  editor.on("destroy", () => {
+    mathController.abort();
+    if (mathDialog?.open) mathDialog.close();
+  });
   const active = () => {
     const refs = new Set<string>();
     editor.state.doc.descendants(node => {
