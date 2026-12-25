@@ -11,6 +11,7 @@ import { TableKit } from "@tiptap/extension-table";
 import { Markdown } from "@tiptap/markdown";
 import type { Node } from "@tiptap/pm/model";
 import { closeHistory } from "@tiptap/pm/history";
+import { TextSelection } from "@tiptap/pm/state";
 import type { KatexOptions } from "katex";
 import { marked } from "marked";
 import { normalizeLatex, normalizeMathInput } from "@/utils/normalizeLatex";
@@ -222,7 +223,6 @@ export function createEditor(
       'input[type="radio"]'
     )) {
       radio.checked = radio.value === kind;
-      radio.disabled = !!mathEditing;
     }
     mathInput.value = latex;
     mathError.hidden = true;
@@ -230,6 +230,45 @@ export function createEditor(
     mathDialog.showModal();
     mathInput.focus();
     if (mathEditing) mathInput.select();
+  }
+
+  /** Replace an existing math atom with the other type inside one undo step. */
+  function changeMathKind(
+    from: "inline" | "block",
+    to: "inline" | "block",
+    pos: number,
+    latex: string
+  ) {
+    const { state, view } = editor;
+    const node = state.doc.nodeAt(pos);
+    const expected = from === "inline" ? "inlineMath" : "blockMath";
+    if (!node || node.type.name !== expected) return false;
+    const tr = state.tr;
+    if (from === "inline" && to === "block") {
+      const $pos = state.doc.resolve(pos);
+      const parent = $pos.parent;
+      const offset = $pos.parentOffset;
+      const before = parent.content.cut(0, offset);
+      const after = parent.content.cut(offset + node.nodeSize);
+      const nodes: Node[] = [];
+      if (before.size)
+        nodes.push(parent.type.create(parent.attrs, before, parent.marks));
+      nodes.push(editor.schema.nodes.blockMath.create({ latex }));
+      if (after.size)
+        nodes.push(parent.type.create(parent.attrs, after, parent.marks));
+      tr.replaceWith($pos.before(), $pos.after(), nodes);
+    } else if (from === "block" && to === "inline") {
+      const paragraph = editor.schema.nodes.paragraph.create(null, [
+        editor.schema.nodes.inlineMath.create({ latex }),
+      ]);
+      tr.replaceWith(pos, pos + node.nodeSize, paragraph);
+      tr.setSelection(TextSelection.create(tr.doc, pos + 2));
+    } else {
+      return false;
+    }
+    view.dispatch(tr);
+    editor.commands.focus();
+    return true;
   }
 
   editor = new Editor({
@@ -457,15 +496,18 @@ export function createEditor(
       const selected = mathModes.querySelector<HTMLInputElement>(
         'input[type="radio"]:checked'
       )?.value;
-      const kind =
-        mathEditing?.kind ?? (selected === "block" ? "block" : "inline");
+      const kind = selected === "block" ? "block" : "inline";
       const editing = mathEditing;
       mathDialog.close();
       editor.commands.focus();
       if (editing) {
-        if (kind === "inline")
+        if (kind !== editing.kind) {
+          changeMathKind(editing.kind, kind, editing.pos, latex);
+        } else if (kind === "inline") {
           editor.commands.updateInlineMath({ latex, pos: editing.pos });
-        else editor.commands.updateBlockMath({ latex, pos: editing.pos });
+        } else {
+          editor.commands.updateBlockMath({ latex, pos: editing.pos });
+        }
       } else if (kind === "inline") {
         editor.commands.insertInlineMath({ latex });
       } else {
