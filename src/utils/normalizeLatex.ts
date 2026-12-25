@@ -6,6 +6,18 @@ export function normalizeLatex(latex: string) {
   return latex.replace(/\\\\(?=[A-Za-z])/g, "\\");
 }
 
+/** Formulas are stored without dollars, even if they are pasted into the edit dialog. */
+export function normalizeMathInput(value: string) {
+  let latex = normalizeLatex(value.trim());
+  for (;;) {
+    if (latex.startsWith("$$") && latex.endsWith("$$") && latex.length >= 4)
+      latex = latex.slice(2, -2).trim();
+    else if (latex.startsWith("$") && latex.endsWith("$") && latex.length >= 2)
+      latex = latex.slice(1, -1).trim();
+    else return normalizeLatex(latex);
+  }
+}
+
 type MathNode = {
   type?: string;
   value?: unknown;

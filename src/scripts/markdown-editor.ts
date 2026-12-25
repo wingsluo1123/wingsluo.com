@@ -13,7 +13,7 @@ import type { Node } from "@tiptap/pm/model";
 import { closeHistory } from "@tiptap/pm/history";
 import type { KatexOptions } from "katex";
 import { marked } from "marked";
-import { normalizeLatex } from "@/utils/normalizeLatex";
+import { normalizeLatex, normalizeMathInput } from "@/utils/normalizeLatex";
 
 export type EditorImageInfo = {
   width: number;
@@ -65,8 +65,20 @@ function normalizeMathNodes(nodes: JSONContent[]) {
   return nodes;
 }
 
+// A formula edited in the dialog while wrapped in its own $$ delimiters used
+// to be serialized inside another block. Older local previews and article
+// commits may still carry that harmless-looking but uneditable nesting.
+function repairNestedMathBlocks(body: string) {
+  return body.replace(
+    /(^|\n)\$\$[ \t]*\r?\n\$\$([^\n]+?)\$\$[ \t]*\r?\n\$\$/g,
+    (_, prefix: string, latex: string) =>
+      prefix + "$$\n" + normalizeLatex(latex.trim()) + "\n$$"
+  );
+}
+
 // Keep the exact syntax of untouched blocks (including Typora HTML and downloads).
 function loadBlocks(editor: Editor, body: string) {
+  body = repairNestedMathBlocks(body);
   const markdown = editor.markdown!;
   const blocks: JSONContent[] = [];
   const originals: string[] = [];
@@ -435,7 +447,7 @@ export function createEditor(
     event => {
       event.preventDefault();
       if (!mathDialog || !mathInput || !mathError || !mathModes) return;
-      const latex = normalizeLatex(mathInput.value.trim());
+      const latex = normalizeMathInput(mathInput.value);
       if (!latex) {
         mathError.textContent = "请输入 LaTeX 公式。";
         mathError.hidden = false;

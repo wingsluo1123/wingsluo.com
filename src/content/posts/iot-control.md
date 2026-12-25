@@ -105,7 +105,7 @@ typora-copy-images-to: ../../../public/images/iot-control
 由终值定理得：
 
 $$
-$$y(\infty)=G(0)=\frac13$$
+y(\infty)=G(0)=\frac13
 $$
 
 ![配图](/images/iot-control/f69237d781bba2964477057cdbff0aa96dc10e2c6e74181a4a4f12a44e80dd21.webp)
@@ -203,7 +203,6 @@ PID分别是比例积分微分，
 ![物联网控制笔记配图 33](/images/iot-control/image-20261101142948509.png)
 
 这就是增量式PID或者叫做速度型PID
-
 
 
 
