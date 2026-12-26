@@ -2,53 +2,64 @@
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import ArticleEditor from "@/components/ArticleEditor.astro";
+import ReadingProgress from "@/components/ReadingProgress.astro";
+import BackButton from "./posts/[...slug]/_components/BackButton.astro";
+import PostToc from "./posts/[...slug]/_components/PostToc.astro";
+import BackToTopButton from "./posts/[...slug]/_components/BackToTopButton.astro";
+import config from "@/config";
 ---
 
 <Layout title="新建文章">
+  <ReadingProgress />
   <Header />
-  <main id="main-content" class="app-layout mt-8 pb-36">
-    <nav class="mb-6 flex items-center justify-between text-sm">
-      <h1 class="text-muted-foreground" data-writing>新建文章</h1>
-      <a class="text-accent hover:underline" href="/drafts/">草稿箱</a>
-    </nav>
-    <p class="text-muted-foreground -mt-3 mb-6 text-sm">
-      编辑内容会自动保存到草稿箱，也可以随时手动存草稿。
-    </p>
-    <div data-fields class="border-border mb-7 grid gap-4 border-b pb-6">
-      <input
-        id="post-title"
-        aria-label="文章标题"
-        maxlength="160"
-        required
-        placeholder="文章标题"
-        class="text-accent text-3xl font-bold"
-      />
-      <label
-        >标签<input
-          id="post-tags"
-          maxlength="400"
-          placeholder="用逗号分隔，可选"
-        /></label
-      >
-      <label
-        >摘要<textarea
-          id="post-description"
-          maxlength="500"
-          rows="2"
-          placeholder="留空时自动摘取正文开头"></textarea></label
-      >
-    </div>
-    <div data-created hidden class="border-border mb-6 border-b pb-5">
-      <h2 class="text-accent mb-4 text-3xl font-bold"></h2>
-      <p role="status">文章已提交，自动部署完成后会出现在首页。</p>
-      <div class="text-accent mt-4 flex gap-5">
-        <a href="/">返回首页</a><a data-post hidden>查看文章</a><a
-          href="/write/"
-          data-astro-reload>再写一篇</a
+  <BackButton />
+  <main id="main-content" class="app-layout pt-8 pb-36">
+    <div class="post-body">
+      <PostToc headings={[]} />
+      <nav class="mb-6 flex items-center justify-between text-sm">
+        <h1 class="text-muted-foreground" data-writing>新建文章</h1>
+        <a class="text-accent hover:underline" href="/drafts/">草稿箱</a>
+      </nav>
+      <p class="text-muted-foreground -mt-3 mb-6 text-sm">
+        编辑内容会自动保存到草稿箱，也可以随时手动存草稿。
+      </p>
+      <div data-fields class="border-border mb-7 grid gap-4 border-b pb-6">
+        <input
+          id="post-title"
+          aria-label="文章标题"
+          maxlength="160"
+          required
+          placeholder="文章标题"
+          class="text-accent text-3xl font-bold"
+        />
+        <label
+          >标签<input
+            id="post-tags"
+            maxlength="400"
+            placeholder="用逗号分隔，可选"
+          /></label
+        >
+        <label
+          >摘要<textarea
+            id="post-description"
+            maxlength="500"
+            rows="2"
+            placeholder="留空时自动摘取正文开头"></textarea></label
         >
       </div>
+      <div data-created hidden class="border-border mb-6 border-b pb-5">
+        <h2 class="text-accent mb-4 text-3xl font-bold"></h2>
+        <p role="status">文章已提交，自动部署完成后会出现在首页。</p>
+        <div class="text-accent mt-4 flex gap-5">
+          <a href="/">返回首页</a><a data-post hidden>查看文章</a><a
+            href="/write/"
+            data-astro-reload>再写一篇</a
+          >
+        </div>
+      </div>
+      <ArticleEditor compose toc={Boolean(config.features.toc)} />
+      <BackToTopButton headings={[]} />
     </div>
-    <ArticleEditor compose />
   </main>
 </Layout>
 <style>

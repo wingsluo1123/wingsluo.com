@@ -136,10 +136,9 @@ export function initArticleEditor(root: HTMLElement) {
   let originalDescription = "";
   let originalTags: string[] = [];
   const writingLabel = () => document.querySelector("[data-writing]")!;
-  const toc =
-    !writing && root.hasAttribute("data-toc")
-      ? createPreviewToc(mount, true)
-      : undefined;
+  const toc = root.hasAttribute("data-toc")
+    ? createPreviewToc(mount, true)
+    : undefined;
   const tagsEqual = (a: string[], b: string[]) =>
     a.length === b.length && a.every((tag, index) => tag === b[index]);
   const readTags = (value: string) =>
@@ -352,9 +351,9 @@ export function initArticleEditor(root: HTMLElement) {
     } else {
       scheduleLocal();
       if (editing) discard.hidden = false;
-      // Rebuild the outline only when heading text, order or nesting changes.
-      toc?.sync();
     }
+    // Rebuild the outline only when heading text, order or nesting changes.
+    toc?.sync();
     save.disabled = busy;
     if (!autoStopped) say("");
   };

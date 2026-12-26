@@ -6,7 +6,7 @@ const { id, compose = false, toc = true } = Astro.props;
 <article-editor
   data-id={id}
   data-compose={compose ? "" : undefined}
-  data-toc={toc && !compose ? "" : undefined}
+  data-toc={toc ? "" : undefined}
   data-pagefind-ignore
 >
   <div hidden data-meta class="meta">

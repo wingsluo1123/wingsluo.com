@@ -1,0 +1,40 @@
+<div
+  class="progress-container bg-background pointer-events-none fixed top-0 z-10 h-1 w-full"
+  aria-hidden="true"
+>
+  <div class="progress-bar bg-accent h-1 w-0" id="myBar"></div>
+</div>
+
+<script>
+  let cleanup: (() => void) | undefined;
+
+  function initReadingProgress() {
+    cleanup?.();
+    cleanup = undefined;
+    const bar = document.getElementById("myBar");
+    if (!bar) return;
+
+    const update = () => {
+      const root = document.documentElement;
+      const scrollTop = document.body.scrollTop || root.scrollTop;
+      const scrollRange = root.scrollHeight - root.clientHeight;
+      bar.style.width =
+        (scrollRange > 0 ? (scrollTop / scrollRange) * 100 : 0) + "%";
+    };
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    update();
+
+    cleanup = () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }
+
+  document.addEventListener("astro:page-load", initReadingProgress);
+  document.addEventListener("astro:before-swap", () => {
+    cleanup?.();
+    cleanup = undefined;
+  });
+  initReadingProgress();
+</script>
