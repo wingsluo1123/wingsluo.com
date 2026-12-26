@@ -25,6 +25,39 @@ const lifetime = 24 * 60 * 60 * 1000;
 export const previewUrl = (id: string) =>
   "/preview/?id=" + encodeURIComponent(id);
 
+function deploymentTime(value: unknown) {
+  if (typeof value !== "string") return NaN;
+  // The deployer writes compact UTC timestamps such as 20261226T002916549978Z.
+  const match = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})(\d+)?Z$/.exec(
+    value
+  );
+  if (!match) return Date.parse(value);
+  const milliseconds = Number((match[7] ?? "").padEnd(3, "0").slice(0, 3));
+  return Date.UTC(
+    Number(match[1]),
+    Number(match[2]) - 1,
+    Number(match[3]),
+    Number(match[4]),
+    Number(match[5]),
+    Number(match[6]),
+    milliseconds
+  );
+}
+
+async function latestDeployment(signal?: AbortSignal) {
+  try {
+    const response = await fetch("/deployment.json", {
+      cache: "no-store",
+      redirect: "error",
+      signal,
+    });
+    if (!response.ok) return NaN;
+    return deploymentTime((await response.json())?.deployedAt);
+  } catch {
+    return NaN;
+  }
+}
+
 export async function remember(post: Post) {
   try {
     await set(post.id, { ...post, time: Date.now() }, store);
@@ -181,6 +214,16 @@ export function watchDeployment(
           return;
         }
         if (current.time !== post.time) return;
+        const deployedAt = await latestDeployment(signal);
+        if (
+          Number.isFinite(deployedAt) &&
+          deployedAt >= post.time &&
+          deployedAt < post.time + lifetime
+        ) {
+          await forget(post);
+          if (!signal.aborted && !(await localPost(post.id))) ready();
+          return;
+        }
         const response = await fetch("/edit-source/" + post.id + ".json", {
           cache: "no-store",
           redirect: "error",
@@ -230,9 +273,20 @@ export async function showLocalPosts(
     if (await currentDeletion(id)) deletedIds.add(id);
   }
   const ids = await keys<string>(store).catch(() => []);
-  const copies = (await Promise.all(ids.map(localPost))).filter(
-    (p): p is Copy => !!p && !deletedIds.has(p.id)
-  );
+  const deployedAt = await latestDeployment(signal);
+  const saved = await Promise.all(ids.map(localPost));
+  const copies: Copy[] = [];
+  for (const post of saved) {
+    if (!post || deletedIds.has(post.id)) continue;
+    // A newer deployment may contain a corrected or further-edited version
+    // than a cached preview. Time, unlike exact body equality, still tells us
+    // that deployment has moved past this local copy.
+    if (Number.isFinite(deployedAt) && deployedAt >= post.time) {
+      await forget(post);
+      continue;
+    }
+    copies.push(post);
+  }
   if (signal.aborted) return;
   for (const post of copies.sort((a, b) => b.time - a.time)) {
     const row = template.content.firstElementChild!.cloneNode(
