@@ -6,6 +6,8 @@ import {
 } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
 import ImageExtension from "@tiptap/extension-image";
+import Bold from "@tiptap/extension-bold";
+import Italic from "@tiptap/extension-italic";
 import { BlockMath, InlineMath } from "@tiptap/extension-mathematics";
 import { TableKit } from "@tiptap/extension-table";
 import { Markdown } from "@tiptap/markdown";
@@ -29,6 +31,13 @@ const KATEX_OPTIONS = {
   throwOnError: false,
   strict: "ignore",
 } satisfies KatexOptions;
+
+function endsWithPunctuation(context?: { meta?: Record<string, unknown> }) {
+  return (
+    typeof context?.meta?.markText === "string" &&
+    /[\p{P}\p{S}]$/u.test(context.meta.markText.trimEnd())
+  );
+}
 
 // Use ordinary Markdown dollars: $...$ is inline and $$...$$ is a block.
 // The official Tiptap nodes handle parsing, serialization and KaTeX rendering;
@@ -277,6 +286,8 @@ export function createEditor(
       StarterKit.configure({
         link: { openOnClick: false },
         trailingNode: false,
+        bold: false,
+        italic: false,
       }),
       Markdown,
       TableKit,
@@ -327,6 +338,23 @@ export function createEditor(
           ];
         },
       }).configure({ inline: true }),
+      // CommonMark treats Chinese punctuation such as "：" or "）" as a
+      // delimiter boundary. `**重点：**后文` is therefore shown as literal
+      // asterisks in remark/GitHub even though Tiptap rendered it as bold.
+      // A trailing space after the closing delimiter keeps the ordinary
+      // Markdown syntax valid (and Tiptap parses the space back outside the
+      // mark). Inline HTML would be treated as an HTML block when it starts
+      // a line, so pure Markdown is safer for editor round-trips too.
+      Bold.extend({
+        renderMarkdown(node, helpers, context) {
+          return `**${helpers.renderChildren(node)}**${endsWithPunctuation(context) ? " " : ""}`;
+        },
+      }),
+      Italic.extend({
+        renderMarkdown(node, helpers, context) {
+          return `*${helpers.renderChildren(node)}*${endsWithPunctuation(context) ? " " : ""}`;
+        },
+      }),
       InlineMath.extend({
         addInputRules() {
           return [
