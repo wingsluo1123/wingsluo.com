@@ -848,6 +848,8 @@ RIP干什么？
 
 ![配图](/images/computer-networks/1bdba1eda7d332220815df10cdbb9c72e812d59e7dcdc508a379ff515494851d.webp)
 
+RIP通过UDP来传输路由信息
+
 更新规则
 
 ![配图](/images/computer-networks/d6978fcefd37f4ce7ed329860266adddf2421d9c735cebdb7662f2d25c426a20.webp)
@@ -881,6 +883,146 @@ R2的更新包含了R3发给R2的路由信息，也包括R1发送给R2的路由�
 **小结**
 
 ![配图](/images/computer-networks/b68b3a0324f2c327e08b9ba146094cbbc15a2783da326145b22303a0bfa17895.webp)
+
+### 开放最短路径优先OSPF的基本工作原理
+
+**建立和维护邻居关系**
+
+![配图](/images/computer-networks/9c25fe44b7ff9aa09ccf23fa060f5a04c8e018ae817908726729d01f69e2f027.webp)
+
+会有一个邻居关系表
+
+**链路状态通告LSA**
+
+![配图](/images/computer-networks/a945b7aab239edd4cab60dc4de61c324c404789e5750c8d2f796b87fa9f5c385.webp)
+
+**链路状态数据库LSDB**
+
+![配图](/images/computer-networks/badf0b50eaa90c92e11a7d28dec0b83cee36052f8e071cebcd0fd3d5db6de573.webp)
+
+**最短路径优先SPF计算**
+
+![配图](/images/computer-networks/f0e9c81acd573ca491ff1d149b2528bbf0b9f1cc422adfc5e60d69072975fad7.webp)
+
+**OSPF的基本工作过程**
+
+![配图](/images/computer-networks/17a939dc8a865431ec88bf600016f226c0c0b0f394e4519fa46784d5a7e0f508.webp)
+
+其中数据库描述分组只是将自己数据的摘要告诉对方路由器，也就是告知对方自己知道哪些路由器的信息，如果对方不知道你已知的一些路由器的信息，就会向你发送请求分组。
+
+可以概括为：**Hello 建邻居 → DD 亮目录 → 比较发现缺漏或过旧 → LSR 要正文 → LSU 发正文 → LSAck 确认收到 → LSDB 同步后计算路由。** 
+
+**（备用）指定路由器(B)DR**
+
+![配图](/images/computer-networks/7c2f83e1e00ac94a351f4d903600e887757241394df3c6f4626e67da84008b8a.webp)
+
+可以理解为一个中心化的过程。如果是全拓扑结构，邻居数量将是n(n-1)/2，复杂度直接平方了
+
+**区域的概念**
+
+![配图](/images/computer-networks/7dd58b562618209ae4e7150895ac80877e82253a4b49d2dd29d731aebb419e1a.webp)
+
+这里的R6就是接下来提到的BGP发言人
+
+**小结**
+
+![配图](/images/computer-networks/b5ca48aaaeadb96f9168040c4c8c753a956f8d8838de8e2662ea48b7a150199f.webp)
+
+### 边界网关系协议BGP的基本工作原理
+
+前两个协议都是IGP协议（用于自治系统AS内），现在这个是EGP协议（用于AS间）
+
+![配图](/images/computer-networks/1cce1d1e456736f6cba26a655151b6fc9f9dae5305c0a09c23405df8b9fe5a80.webp)
+
+**BGP发言人**
+
+![配图](/images/computer-networks/c6b5f8148b2e5c06e7af513ddd57198ad560346601fac62ffbe2170cab6c710e.webp)
+
+BGP发言人之间通过TCP协议来传输路由协议的报文
+
+BGP发言人交换网络可达性的信息(**要到达某个网络所要经过的一系列自治系统**)
+
+当BGP发言人互相交换了网络可达性的信息后，各BGP发言人就根据所采用的策略从收到的路由信息中找出到达各自治系统的较好的路由。也就是构造出**树形结构、不存在回路的自治系统连通图**。
+
+![配图](/images/computer-networks/4e204135ff3fe7b064a604c2c75e71860bb261ac41dca129158c92e54e8a3992.webp)
+
+**BGP适用于多级结构的因特网**
+
+![配图](/images/computer-networks/26f19a5366c301a982b6053c21aecfee339b3fe5cbe4b6b5f5e6edff68a0c0cf.webp)
+
+**有哪些报文**
+
+![配图](/images/computer-networks/d14b854818dc94324ed59ae02ac7cf1766abe1389bf946f71f9c2631ec1fb803.webp)
+
+**一些简单习题**
+
+![配图](/images/computer-networks/9a623e6cd134d150c64a6bd3f4944bbfac2bc39c3024516c6f792cbaa1c16b6c.webp)
+
+![配图](/images/computer-networks/68f2fe12634624ccbda7f8ae51181ab55220c38f776d84673b510b7dfddc87bd.webp)
+
+原来RIP用的是UDP。。。
+
+**小结**
+
+![配图](/images/computer-networks/e491cdbb02bc14810bdeaa78da56ef983087a1d82c7f4378b2d6ab7dc9f85fb7.webp)
+
+### IPv4数据包的首部格式
+
+格式如下
+
+![配图](/images/computer-networks/2efc942adaf0bae64641d087155a9a47e79b54787b76b236eebf8995639e18c1.webp)
+
+**版本** 占4比特，表示IP协议的版本。通信双方使用的IP协议的版本必须一致。目前广泛使用的IP协议版本号为4(即IPv4)
+
+**首部长度**以4字节为单位，十进制最小为5（只包含固定部分），最大为15（包含了最大的可变部分）。可以看作是以一行为单位
+
+**填充字段**是用于确保首部长度是4字节的整数倍，使用全0进行填充
+
+**区分服务** 利用该字段的不同数值来提供不同等级的服务质量
+
+**总长度** 表示IP数据报的总长度（首部+数据载荷）
+
+由于以太网MTU最大为1500个字节，但是有些数据报超过了这个长度，就需要进行分片
+
+**标识** 属于同一个数据报的每个分片数据报都应该有相同的标识
+
+**片偏移** 表示是从原数据的哪个字节开始的。以8字节为一个单位，也就是说要×8才能得到结果。**除最后一片外，每个分片的数据部分必须是 8 字节的整数倍**
+
+![配图](/images/computer-networks/5cd2dcb91b92a98c97929dd72681470588c46f750db3aac3000ea30f8871aef1.webp)
+
+**标志：** 
+
+- DF位：1表示不允许分片，0表示允许分片
+- MF位：1表示后面还有分片，0表示这是最后一个分片
+- 保留位：必须是0
+
+**生存时间字段** TTL 占8比特，最初以秒为单位，最大生存周期为255秒;路由器转发IP数据报时，将IP数据报首部中的该字段的值减去IP数据报在本路由器上所耗费的时间，若不为0就转发，否则就丢弃。
+
+现在以“跳数”为单位，路由器转发IP数据报时，将IP数据报首部中的该字段的值减1，若不为0就转发，否则就丢弃。
+
+这个主要是防止IP数据报在网络中永久兜圈（参考之前的路由环路）
+
+**协议** 占8比特，指明IPv4数据报的数据部分是何种协议数据单元。常用的一些协议和相应的协议字段值如下。
+
+![配图](/images/computer-networks/95109b564dd6c20da3350d9e50dade9a3cd4549b9bd8db51a581a02acbfb0320.webp)
+
+**首部检验和** 占16比特，用来检测首部在传输过程中是否出现差错。比CRC检验码简单，称为因特网检验和。
+
+IP数据报每经过一个路由器，路由器都要重新计算首部检验和，因为某些字段(生存时间、标志、片偏移等)的取值可能发生变化。
+
+由于IP层本身并不提供可靠传输的服务，并且计算首部校验和是一项耗时的操作，因此在IPv6中，路由器不再计算首部校验和，从而更快转发IP数据报。
+
+**源IP地址和目的IP地址** 各占32比特，用来填写发送该IP数据报的源主机的IP地址和接收该IP数据报的目的主机的IP地址。
+
+**习题**
+
+![配图](/images/computer-networks/bdb00c15e74e7dbfa8eb3e5040ee549e3dfb8dad311882a4260fb044ef91dd0a.webp)
+
+![配图](/images/computer-networks/9883e1ff624cc57154cdb43c71dde4f86e003b2a99d86a2094b0c78db46d51ba.webp)
+
+![配图](/images/computer-networks/0dd7c148d92a110c1f458942cd0d97c38ee8fd0ad991b780f317bf6296751753.webp)
+
+![配图](/images/computer-networks/0866dfc30b89c9188aed1c6837767226d9179ba794b35ba13e4deab6ca93503c.webp)
 
 
 
