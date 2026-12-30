@@ -1024,6 +1024,175 @@ IP数据报每经过一个路由器，路由器都要重新计算首部检验和
 
 ![配图](/images/computer-networks/0866dfc30b89c9188aed1c6837767226d9179ba794b35ba13e4deab6ca93503c.webp)
 
+### 网际控制报文协议ICMP
+
+为了更有效地转发IP数据报和提高交付成功的机会，在网际层使用了网际控制报文协议
+
+ICMP(Internet Control Message Protocol).
+
+主机或路由器使用ICMP来发送差错报告报文和询问报文。
+
+ICMP报文被封装在IP数据报中发送。
+
+#### **以下是差错报告报文**
+
+**终点不可达**
+
+当路由器或主机不能交付数据报时，就向源点发送终点不可达报文。具体可再根据ICMP的代码字段细分为目的网络不可达目的主机不可达、目的协议不可达、目的端口不可达、目的网络未知、目的主机未知等13种错误。
+
+如若R1的路由表中没有网络N3的记录，则无法转发报文
+
+![配图](/images/computer-networks/f3f8759bf98fa43cc89ef1d1388b1cb2975f5d42b37d0809d3b0411dedf9bb5d.webp)
+
+**源点抑制**
+
+当路由器或主机由于拥塞而丢弃数据报时，就向源点发送源点抑制报文，使源点知道应当把数据报的发送速率放慢。
+
+![配图](/images/computer-networks/ad10a19cc7b62a84a7ed0870e50bdf1044d76aef486c5adc91fe394b89df1197.webp)
+
+**时间超过**
+
+当路由器收到一个目的IP地址不是自己的IP数据报，会将其生存时间TTL字段的值减1。
+
+若结果不为0，则将该IP数据报转发出去;若结果为0，除丢弃该IP数据报外，还要向源点发送时间超过报文。
+
+另外，当终点在预先规定的时间内不能收到一个数据报的全部数据报片时，就把已收到的数据报片都丢弃，也会向源点发送时间超过报文。
+
+**参数问题**
+
+当路由器或目的主机收到IP数据报后，根据其首部中的检验和字段发现首部在传输过程中出现了误码，就丢弃该数据报，并向源点发送参数问题报文。
+
+**改变路由（重定向）** 
+
+![配图](/images/computer-networks/c04ca4755c93575ca4932818df13314c58c548ad0a703eac13910e562b81c0ff.webp)
+
+**以下情况不应发送ICMP差错报告报文**
+
+- 对ICMP差错报告报文不再发送ICMP差错报告报文
+- 对第一个分片的数据报片的所有后续数据报片都不发送ICMP差错报告报文
+- 对具有多播地址的数据报都不发送ICMP差错报告报文
+- 对具有特殊地址(如127.0.0.0或0.0.0.0)的数据报不发送ICMP差错报告报文
+
+#### 以下是ICMP询问报文
+
+**回送请求和回答**
+
+ICMP回送请求报文是由主机或路由器向一个特定的目的主机发出的询问。
+
+收到此报文的主机必须给源主机或路由器发送ICMP回送回答报文。
+
+这种询问报文用来测试目的站是否可达及了解其有关状态。
+
+**时间戳请求和回答**
+
+CMP时间戳请求报文是请某个主机或路由器回答当前的日期和时间。
+
+在ICMP时间戳回答报文中有一个32位的字段，其中写入的整数代表从1900年1月1日起到当前时刻一共有多少秒。
+
+这种询问报文用来进行时钟同步和测量时间。
+
+#### 应用举例
+
+**分组网间探测PING(Packet InterNet Groper)** 
+
+用来测试主机或路由器间的连通性
+
+使用ICMP**回送请求和回答**报文
+
+应用层直接使用网际层的ICMP(没有通过运输层的TCP或UDP)
+
+例如Windows中使用**ping命令**去查看与某网站的连通性就是这个原理
+
+**跟踪路由traceroute**
+
+用来测试IP数据报从源主机到达目的主机要经过哪些路由器
+
+源站通过逐个发送从小到大的TTL的ICMP回送请求报文给目的主机，如果报文在途中TTL减少为0，则对应路由器发送ICMP差错报文给源站，源站增大TTL继续发送请求报文，如果TTL增长到足够发送到目的主机，主机接收到请求报文后会发送ICMP回送请求的回答报文给源站。
+
+#### **小结**
+
+![配图](/images/computer-networks/5dd78fb87d66b670d76d731ced3aac4e5984eab912c16ee2d634312c975da979.webp)
+
+### 虚拟专用网VPN与网络地址转换NAT
+
+#### VPN
+
+![配图](/images/computer-networks/72d4ffe1402eb5150ed4101abcab3e90036ceaa7740bfb2b44bdce40fc4d07a0.webp)
+
+![配图](/images/computer-networks/ca8d8c56dbf52dec81bf40d0c1ef4311a564ff7f3ce26abcb99b9b78d720c648.webp)
+
+以下是一个例子
+
+![配图](/images/computer-networks/2667808e9ea632b3331dd2353a2871fd79780f1b09ac4e5b9ee06c04ad52a624.webp)
+
+对ip数据包进行加密，使得源地址和目的地址不对外裸露
+
+以上是一种IP隧道技术
+
+![配图](/images/computer-networks/fad0d03f1caa2467d2d84feec3f5e30b8a39314a3794d621309605a930b31394.webp)
+
+#### NAT(network address translation)
+
+以下是一些专用地址
+
+![配图](/images/computer-networks/61b00abd412fca4830c8a76d84dbbb417495b777f16ab24673481e36b9d59b8c.webp)
+
+NAT能使大量使用内部专用地址的专用网络用户共享少量外部全球地址来访问因特网上的主机和资源。
+
+![配图](/images/computer-networks/75f88c049d70df4561c21c005008c17b1a7d12c0ffc026e55f874bbfd87d0133.webp)
+
+NAT路由器给专用网中的主机分配一个临时的全球IP地址，并将IP数据报中的源地址修改为该全球IP地址。
+
+当目的主机发送数据报给源主机，NAT路由器就会对照地址对应关系，把IP数据报的目的地址修改为专用网的地址
+
+![配图](/images/computer-networks/7233f0c2232dfad96e74a243ede67c4be646190f471d7978ad410588d4d4b190.webp)
+
+**NAT有局限性**
+
+该转换方法存在一个问题:如果NAT路由器具有N个全球IP地址，那么至多只能有N个内网主机能够同时和因特网上的主机通信。
+
+#### NAPT(network address and port translation)
+
+**由于绝大多数的网络应用都是使用运输层协议TCP或UDP来传送数据，因此可以利用运输层的端口号和IP地址一起进行转换。** 
+
+**这样，用一个全球IP地址就可以使多个拥有本地地址的主机同时和因特网上的主机进行通信。这种将端口号和IP地址一起进行**
+
+**转换的技术叫作网络地址与端口号转换NAPT(Network Address and Port Translation).** 
+
+如下表
+
+![配图](/images/computer-networks/591cceb8e3b266ef0a1fbf0bf3812e1d5194e7b2281d17f8fce1fbd9bebdd036.webp)
+
+外网不能首先对内网设备进行通信
+
+![配图](/images/computer-networks/3faa585a020eafb07304fef2cecbb7fc515de3a52577a2e77dacc1616d7dfefe.webp)
+
+![配图](/images/computer-networks/abe9c7c319233a754ffa4a7889e2cf56b5f878ca217dbcf6864dc76a6c6f226b.webp)
+
+#### 小结
+
+![配图](/images/computer-networks/39fd6dc6a669492bc7ac25be3a43687c571c88aaed36e543085f84fbda7e703a.webp)
+
+## 第五章 运输层
+
+### 概述
+
+之前课程所介绍的计算机网络体系结构中的物理层、数据链路层以及网络层它们共同解决了将主机通过异构网络互联起来所面临的问题，实现了主机到主机的通信
+
+但实际上在计算机网络中进行通信的真正实体是位于通信两端主机中的进程。
+
+如何为运行在不同主机上的应用进程提供直接的通信服务是**运输层的任务**，运输层协议又称为端到端协议。
+
+![配图](/images/computer-networks/1444da04ad6d148ddfcdd346ee791a37707fbeb95ede49bfeb4839f6a0e2630a.webp)
+
+### 运输层端口号、复用与分用的概念
+
+![配图](/images/computer-networks/e1024166b1b59f7cd7265cd2c7d1e5154ffa834d08ad797e24791ab29bc7d048.webp)
+
+
+
+
+
 
 
 
