@@ -411,10 +411,9 @@ const { id, compose = false, toc = true } = Astro.props;
   [data-document] :global(.tiptap > :first-child) {
     margin-top: 0;
   }
-  /* Keep editor images compact inside their paragraph, then give paragraphs
-     that hold an image the same 2em spacing the reading view gets from its
-     image margins. This preserves the published article height instead of
-     reflowing the page when edit mode opens. */
+  /* Keep a lone image inline for stable editing/caret geometry, and centre
+     it just like the block image in the reading view. Give image paragraphs
+     the same 2em spacing the reading view gets from its image margins. */
   [data-document] :global(.tiptap img[src]) {
     display: inline-block;
     vertical-align: middle;
@@ -424,6 +423,20 @@ const { id, compose = false, toc = true } = Astro.props;
   }
   [data-document] :global(.tiptap p:has(> img[src])) {
     margin-block: 2em;
+  }
+  [data-document] :global(.tiptap p.image-solo) {
+    text-align: center;
+  }
+  /* Mixed text/images and multi-image paragraphs mirror the reader: text
+     stays left-aligned and every image is its own centred block. The class
+     comes from a ProseMirror decoration, so typing in the paragraph updates
+     the layout immediately. */
+  [data-document] :global(.tiptap p.image-block) {
+    text-align: left;
+  }
+  [data-document] :global(.tiptap p.image-block > img[src]) {
+    display: block;
+    margin-inline: auto;
   }
   [data-document] :global(img.ProseMirror-separator) {
     display: inline !important;

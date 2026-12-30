@@ -1,5 +1,6 @@
 import {
   Editor,
+  Extension,
   InputRule,
   type InputRuleMatch,
   type JSONContent,
@@ -13,7 +14,8 @@ import { TableKit } from "@tiptap/extension-table";
 import { Markdown } from "@tiptap/markdown";
 import type { Node } from "@tiptap/pm/model";
 import { closeHistory } from "@tiptap/pm/history";
-import { TextSelection } from "@tiptap/pm/state";
+import { Plugin, PluginKey, TextSelection } from "@tiptap/pm/state";
+import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import type { KatexOptions } from "katex";
 import { marked } from "marked";
 import { normalizeLatex, normalizeMathInput } from "@/utils/normalizeLatex";
@@ -31,6 +33,50 @@ const KATEX_OPTIONS = {
   throwOnError: false,
   strict: "ignore",
 } satisfies KatexOptions;
+
+/**
+ * Mark image paragraphs for CSS without changing the document or its caret
+ * geometry. A lone image stays inline-centred; paragraphs that mix text and
+ * images (or contain several images) render pictures as centred blocks, just
+ * like the published article does.
+ */
+function imageParagraphDecorations(doc: Node) {
+  const decorations: Decoration[] = [];
+  doc.descendants((node, pos) => {
+    if (node.type.name !== "paragraph") return true;
+    let images = 0;
+    let hasText = false;
+    node.forEach(child => {
+      if (child.type.name === "image") images++;
+      else if (
+        (child.isText && child.text?.trim()) ||
+        child.type.name === "inlineMath"
+      )
+        hasText = true;
+    });
+    if (images) {
+      decorations.push(
+        Decoration.node(pos, pos + node.nodeSize, {
+          class: images === 1 && !hasText ? "image-solo" : "image-block",
+        })
+      );
+    }
+    return false;
+  });
+  return DecorationSet.create(doc, decorations);
+}
+
+const ImageParagraphLayout = Extension.create({
+  name: "imageParagraphLayout",
+  addProseMirrorPlugins() {
+    return [
+      new Plugin({
+        key: new PluginKey("imageParagraphLayout"),
+        props: { decorations: state => imageParagraphDecorations(state.doc) },
+      }),
+    ];
+  },
+});
 
 function endsWithPunctuation(context?: { meta?: Record<string, unknown> }) {
   return (
@@ -291,6 +337,7 @@ export function createEditor(
       }),
       Markdown,
       TableKit,
+      ImageParagraphLayout,
       ImageExtension.extend({
         addAttributes() {
           return {
