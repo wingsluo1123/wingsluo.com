@@ -41,43 +41,78 @@ const showToc = hasToc(headings);
     cleanup?.();
     cleanup = undefined;
 
-    const links = Array.from(
-      document.querySelectorAll<HTMLAnchorElement>(
-        "[data-toc-nav] a[href^='#']"
-      )
+    const navs = Array.from(
+      document.querySelectorAll<HTMLElement>("[data-toc-nav]")
+    );
+    const links = navs.flatMap(nav =>
+      Array.from(nav.querySelectorAll<HTMLAnchorElement>("a[href^='#']"))
     );
     if (!links.length) return;
 
-    const headings = [
-      ...new Set(links.map(link => decodeURIComponent(link.hash.slice(1)))),
-    ]
-      .map(id => document.getElementById(id))
-      .filter(heading => heading !== null);
+    const primaryLinks = Array.from(
+      (
+        navs.find(nav => nav.closest(".toc-side")) ?? navs[0]
+      ).querySelectorAll<HTMLAnchorElement>("a[href^='#']")
+    );
+    const isEditorToc = links.some(link =>
+      link.getAttribute("href")?.startsWith("#editor-toc-")
+    );
 
-    let activeId: string | null = null;
+    // ProseMirror may recreate headings and drop their DOM ids. Live editor
+    // links therefore address headings by order (`#editor-toc-N`), while
+    // published articles resolve their usual slug ids.
+    function targetFor(link: HTMLAnchorElement): HTMLElement | null {
+      const href = link.getAttribute("href");
+      if (!href?.startsWith("#")) return null;
+      if (isEditorToc) {
+        const match = href.match(/^#editor-toc-(\d+)$/);
+        if (!match) return null;
+        const headings = Array.from(
+          document.querySelectorAll<HTMLElement>(".tiptap h2, .tiptap h3")
+        ).filter(heading => heading.textContent?.trim());
+        return headings[Number(match[1])] ?? null;
+      }
+      return document.getElementById(decodeURIComponent(href.slice(1)));
+    }
+
+    let activeHref: string | null | undefined;
     let frame = 0;
 
-    // The active section is the last heading that has scrolled above this line.
+    // The active section is the last heading that has reached this reading
+    // line. Before the first heading arrives, the first overview entry stays
+    // active so the outline always communicates where the reader is.
     const READING_LINE = 96;
 
     function update() {
       frame = 0;
       const root = document.documentElement;
       const atBottom = root.scrollTop + innerHeight >= root.scrollHeight - 2;
+      const entries = primaryLinks
+        .map(link => ({ link, target: targetFor(link) }))
+        .filter(
+          (entry): entry is { link: HTMLAnchorElement; target: HTMLElement } =>
+            entry.target !== null
+        );
 
-      let current: HTMLElement | null = null;
-      for (const heading of headings) {
-        if (heading.getBoundingClientRect().top > READING_LINE) break;
-        current = heading;
+      let current = entries[0]?.target ?? null;
+      for (const entry of entries) {
+        if (entry.target.getBoundingClientRect().top > READING_LINE) break;
+        current = entry.target;
       }
-      if (atBottom) current = headings[headings.length - 1] ?? current;
+      if (atBottom) current = entries.at(-1)?.target ?? current;
 
-      const id = current?.id ?? null;
-      if (id === activeId) return;
-      activeId = id;
+      const nextHref =
+        current === null
+          ? null
+          : (entries
+              .find(entry => entry.target === current)
+              ?.link.getAttribute("href") ?? null);
+      if (nextHref === activeHref) return;
+      activeHref = nextHref;
 
       for (const link of links) {
-        const isActive = decodeURIComponent(link.hash.slice(1)) === id;
+        const isActive =
+          nextHref !== null && link.getAttribute("href") === nextHref;
         if (isActive) link.setAttribute("aria-current", "true");
         else link.removeAttribute("aria-current");
 
@@ -116,7 +151,7 @@ const showToc = hasToc(headings);
   }
 
   document.addEventListener("astro:page-load", initToc);
-  document.addEventListener("wingsluo:toc-change", initToc);
+  window.addEventListener("wingsluo:toc-change", initToc);
   document.addEventListener("astro:before-swap", () => cleanup?.());
 </script>
 
@@ -142,8 +177,11 @@ const showToc = hasToc(headings);
     display: inline-block;
     padding: 0.125rem 0.25rem;
     border-radius: 0.25rem;
+    color: var(--color-muted-foreground);
     overflow-wrap: anywhere;
-    transition: color 0.2s ease;
+    transition:
+      color 0.2s ease,
+      background-color 0.2s ease;
   }
   :is(.toc-side, .toc-popover) nav a::before {
     content: "#";
@@ -157,6 +195,10 @@ const showToc = hasToc(headings);
     color: var(--color-accent);
   }
   [data-toc-nav] a[aria-current="true"] {
+    color: var(--color-accent);
+    background-color: color-mix(in oklab, var(--color-accent) 12%, transparent);
+    box-shadow: inset 2px 0 0 var(--color-accent);
+    font-weight: 600;
     text-decoration: underline dashed;
     text-underline-offset: 4px;
   }
