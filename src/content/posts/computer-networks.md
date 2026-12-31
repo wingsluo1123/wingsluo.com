@@ -1189,6 +1189,38 @@ NAT路由器给专用网中的主机分配一个临时的全球IP地址，并将
 
 ![配图](/images/computer-networks/e1024166b1b59f7cd7265cd2c7d1e5154ffa834d08ad797e24791ab29bc7d048.webp)
 
+### 发送方复用与接收方分用
+
+发送方的一些应用报文在运输层使用UDP协议进行封装，称为UDP复用；一些应用报文使用TCP协议进行封装；使用不同的端口号来区分不同的应用进程；然后在网络层封装成IP数据报，IP数据包中的协议字段表明了封装的是何种协议数据单元
+
+接收方过程类似。
+
+**如何理解复用和分用？复用可以理解为多个应用进程的报文都集中到UCP/TCP进行封装，分用可以理解为根据协议字段区分是哪个协议、然后分发给不同的应用进程。简单来讲就是集中和分发**
+
+![配图](/images/computer-networks/5574f7ec3963491fcbefe6c8c355d0eb4a0e90654fea64fd4efaa6c15752dd28.webp)
+
+应用层常用协议所使用的运输层熟知端口号
+
+![配图](/images/computer-networks/49b2df70978e9d4647b16d40ab83a1f16c429368fbbc8c6b1e6f7e3c996c3101.webp)
+
+运输层端口有何作用？
+
+假设主机pc需要在浏览器中访问web服务器（通过输入域名来访问，但是不知道实际IP是多少），那么pc的DNS客户端进程会发送一个DNS查询请求报文来询问web服务器的IP地址是什么（这是请求内容）。然后给数据封装UDP字段，源端口使用短暂端口号中的随便一个未被占用的，目的端口使用DNS的熟知端口号53。然后封装在IP数据报中通过以太网发送给DNS服务器（单播）
+
+但是只通过目的端口如何知道对方的IP地址？路由器中有一个DHCP进程，记录有DNS服务器的IP地址，当有新pc加入网络中，并向路由器的DHCP进程请求分配给自己一个IP地址，路由器的DHCP进程就分配一个IP给他，顺便把DNS服务器的IP地址告诉pc。这个DNS服务器的IP一般是人工静态配置好的，或者由路由器的DHCP进程分配的。
+
+注意，现在所讲的内容都是省略了ARP请求的过程的！
+
+![配图](/images/computer-networks/a01aadf403c5646dfac6da262928dc9d0156134f8f3759b7ea2eac16df4028b2.webp)
+
+DNS服务器收到数据报后就解析出UDP报文，发现是端口53，然后就把数据载荷部分交给53端口的DNS进程。DNS进程把回复又发送回原pc
+
+![配图](/images/computer-networks/2258b1e6efa2baded8a517659d8e3f24934004ead18abd6e10d1a186c7e15e4b.webp)
+
+pc知道IP后就可以对web服务器发送HTTP请求报文了，使用TCP协议进行封装（为什么DNS用UDP，HTTP用TCP，上面有图写了协议的对应关系，DNS和HTTP属于应用层，UDP和TCP属于运输层）
+
+![配图](/images/computer-networks/57f09b60b45e44eebf058d722dbd196519cd38f2e9800c9a877f29df53d656bc.webp)
+
 
 
 
