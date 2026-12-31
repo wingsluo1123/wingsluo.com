@@ -1221,6 +1221,46 @@ pc知道IP后就可以对web服务器发送HTTP请求报文了，使用TCP协议
 
 ![配图](/images/computer-networks/57f09b60b45e44eebf058d722dbd196519cd38f2e9800c9a877f29df53d656bc.webp)
 
+剩下的过程和DNS的类似
+
+一般来说，客户端的协议进程一般是选择短暂端口号，服务端的协议进程一般是熟知端口号
+
+### UDP和TCP的对比
+
+一个是user datagram protocol，一个是transmission control protocol
+
+使用UDP通信的双方可以随时发送数据；使用TCP的双方必须先**三次握手**建立连接才能够发送数据，数据传输结束后需要**四次挥手**
+
+三次握手和四次挥手详见5.8
+
+![配图](/images/computer-networks/7e86988d069ab31239b8bdb593e2ee3deab9571e3078f8afa89cb108a6759e0a.webp)
+
+UDP支持单播多播广播，TCP仅支持单播（就好像有一条逻辑上的可靠信道）
+
+![配图](/images/computer-networks/1f3883bc0c596d83cb5b8e65c1a2b3aa448daea1629bef27150ce08a2aa85674.webp)
+
+UDP对应用程序交下来的报文既不合并也不拆分，而是保留报文的边界；TCP把应用进程交下来的数据块看作是一连串的、无结构的字节流，TCP不知道它们的含义，只是将它它们的编号存储在自己发送缓存中，TCP根据发送策略，从发送缓存中提取一定数量的字节，构建TCP报文段并发送，接收方的TCP接收到TCP报文段并提取出数据载荷部分并放在接收缓存中，然后交付给应用进程，TCP不保证发送方发送的数据块和接收方接收的数据块具有对应的大小关系，因为TCP可以根据编号自行拆包和粘包。
+
+TCP是全双工通信
+
+![配图](/images/computer-networks/ec1554c4bb5db48323e7be6539e55c5ce07aed8ca3975fe845db4b6cde70015d.webp)
+
+UDP发送方如果发送的UDP数据报在internet中被某个路由器丢弃了，发送不会做任何处理；接收方可以通过校验和字段来检验收到的数据报是否正确，如果不正确，只是丢弃而已
+
+TCP接收方如果接收到误码，也是直接丢弃，但是发送方会触发超时重传。接收方如果正确接收，就按 TCP 序号处理数据并发送 ACK：若报文段正好是从当前期望序号开始的连续数据，就把数据放入接收缓冲区，并确认到目前为止连续收到的字节，ACK 号填写下一个期望收到的字节序号；若报文段乱序到达，则先把数据缓存起来，不越过中间的缺口确认，并重复发送当前期望序号的 ACK；若收到重复数据，则丢弃重复部分并再次发送 ACK。ACK 可以累积，也可以延迟发送，不必等到整个字节流接收完毕。发送方收到 ACK 后确认相应数据；
+
+![配图](/images/computer-networks/f5bb9c7e26eaf277759c094104472f0792eaac9211314acddab9a0bf33418dbd.webp)
+
+数据报首部也有区别
+
+![配图](/images/computer-networks/a0ddfaf4654309fd8f1a616f1c0fc98d31159b6baf1a566a66d32075e555b6dd.webp)
+
+**小结**
+
+![配图](/images/computer-networks/8da31395c899a47080d4277b7348008c72932944c49cb9e74392900bb5d884c9.webp)
+
+
+
 
 
 
