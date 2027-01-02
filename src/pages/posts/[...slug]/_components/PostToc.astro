@@ -68,7 +68,9 @@ const showToc = hasToc(headings);
         const match = href.match(/^#editor-toc-(\d+)$/);
         if (!match) return null;
         const headings = Array.from(
-          document.querySelectorAll<HTMLElement>(".tiptap h2, .tiptap h3")
+          document.querySelectorAll<HTMLElement>(
+            ".tiptap h1, .tiptap h2, .tiptap h3, .tiptap h4, .tiptap h5, .tiptap h6"
+          )
         ).filter(heading => heading.textContent?.trim());
         return headings[Number(match[1])] ?? null;
       }

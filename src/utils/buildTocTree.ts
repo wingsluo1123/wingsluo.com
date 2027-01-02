@@ -8,16 +8,17 @@ export type TocItem = {
 type Heading = { depth: number; slug: string; text: string };
 
 /**
- * Nests a flat heading list (h2 at the top). A skipped level (h2 → h4) nests
- * under the closest shallower heading, and a post that starts at h3 puts it
- * at the top level, so no heading order can break the build.
+ * Nests a flat heading list across every Markdown heading level (h1–h6). A
+ * skipped level (h2 → h4) nests under the closest shallower heading, and a
+ * post that starts below h1 puts its shallowest heading at the top level, so
+ * no heading order can break the build.
  */
-export function buildTocTree(headings: Heading[], maxDepth = 3): TocItem[] {
+export function buildTocTree(headings: Heading[], maxDepth = 6): TocItem[] {
   const root: TocItem[] = [];
   const stack: TocItem[] = [];
 
   for (const { depth, slug, text } of headings) {
-    if (depth < 2 || depth > maxDepth) continue;
+    if (depth < 1 || depth > maxDepth) continue;
     const item: TocItem = { depth, slug, text, children: [] };
     while (stack.length && stack[stack.length - 1].depth >= depth) stack.pop();
     (stack[stack.length - 1]?.children ?? root).push(item);
@@ -28,6 +29,6 @@ export function buildTocTree(headings: Heading[], maxDepth = 3): TocItem[] {
 }
 
 /** A TOC is worth showing from 2 headings in its depth range. */
-export function hasToc(headings: Heading[], maxDepth = 3) {
-  return headings.filter(h => h.depth >= 2 && h.depth <= maxDepth).length >= 2;
+export function hasToc(headings: Heading[], maxDepth = 6) {
+  return headings.filter(h => h.depth >= 1 && h.depth <= maxDepth).length >= 2;
 }

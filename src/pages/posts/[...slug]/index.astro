@@ -197,7 +197,7 @@ const ogImage = ogImageUrl
 <script is:inline data-astro-rerun>
   function addHeadingLinks() {
     const headings = Array.from(
-      document.querySelectorAll("#article :is(h2, h3, h4, h5, h6)")
+      document.querySelectorAll("#article :is(h1, h2, h3, h4, h5, h6)")
     );
     for (const heading of headings) {
       heading.classList.add("group");

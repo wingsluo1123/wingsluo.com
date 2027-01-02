@@ -68,9 +68,9 @@ export function createPreviewToc(mount: HTMLElement, allowed: boolean) {
   function editorHeadings() {
     const content = mount.querySelector<HTMLElement>(".tiptap");
     if (!content) return [];
-    return Array.from(content.querySelectorAll<HTMLElement>("h2, h3")).filter(
-      heading => !!heading.textContent?.trim()
-    );
+    return Array.from(
+      content.querySelectorAll<HTMLElement>("h1, h2, h3, h4, h5, h6")
+    ).filter(heading => !!heading.textContent?.trim());
   }
 
   function notify() {
